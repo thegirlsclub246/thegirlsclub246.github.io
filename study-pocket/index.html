@@ -1440,7 +1440,7 @@ function viewWelcome(arg){
       html = `<div class="stack">${dots}
       <div><div class="eyebrow">Step 1 of 3</div><h1 style="margin-top:6px">About you</h1></div>
       ${accountCard('welcome')}
-      <div class="field"><label for="wname">Your first name</label><input id="wname" maxlength="24" autocomplete="given-name" value="${esc(S.name||'')}" placeholder="e.g. Jaden"></div>
+      <div class="field"><label for="wname">Your first name</label><input id="wname" maxlength="24" autocomplete="given-name" value="${esc(S.name||'')}" placeholder="Type your first name"></div>
       <div><h2 style="margin-top:4px">Pick your courses</h2>
       <p class="muted" style="margin-top:8px">Tap every course you take. You'll only get notes, questions, games and facts for these. Change them any time in <b>Me</b>.</p></div>
       ${courseTiles()}
@@ -1555,7 +1555,7 @@ function viewMe(){
       <div class="row" style="margin-top:14px"><button class="btn ghost small" id="test">Send me one now</button><button class="btn ghost small" id="cal">Add facts to my calendar</button></div>
       <p class="muted small" style="margin-top:8px">The calendar reminds you even when the app is closed.</p>
     </div>
-    <div class="card"><div class="field"><label for="mname">Your first name</label><input id="mname" maxlength="24" value="${esc(S.name||'')}" placeholder="e.g. Jaden"></div></div>
+    <div class="card"><div class="field"><label for="mname">Your first name</label><input id="mname" maxlength="24" value="${esc(S.name||'')}" placeholder="Type your first name"></div></div>
     <div class="card"><h2>My courses</h2><p class="muted small" style="margin-top:4px">You only get notes, questions, games and facts for the courses you tick.</p><div style="margin-top:12px">${courseTiles()}</div></div>
     <div class="card"><h2>Exams</h2><div class="stack" style="gap:10px;margin-top:12px" id="exams">${exams().map((e,i)=>`<div class="row" style="gap:8px"><span class="dot" style="background:${subj(e.subject).colour}"></span><input class="grow" style="flex:1;min-width:140px;border:2px solid var(--ink);border-radius:12px;padding:10px" value="${esc(e.label)}" data-el="${i}"><input type="date" value="${e.date}" data-ed="${i}" style="border:2px solid var(--ink);border-radius:12px;padding:9px"></div>`).join('')}</div></div>
     <div class="card"><h2>Look</h2><div class="skins" style="margin-top:12px">${SKINS.map(([c,n,col])=>`<button data-skin="${c}" aria-pressed="${S.settings.skin===c}"><i style="background:${col}"></i>${n}</button>`).join('')}</div></div>
