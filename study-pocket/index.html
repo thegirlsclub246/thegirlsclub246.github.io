@@ -411,8 +411,8 @@ function viewToday(){
   const st = streak();
   $('#app').innerHTML = `<div class="stack">
     <div class="label">Exam mode</div>
-    ${!Array.isArray(S.courses) ? `<a class="card tint row" href="#welcome/1" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${ico('spark',24)}<span style="flex:1"><b>Pick your courses</b><br><span class="small muted">So you only get questions for the courses you take.</span></span>${ico('arrow',20)}</a>` : ''}
-    <div><h1>${hello}.</h1><p class="muted" style="margin-top:6px">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}${st?` · ${st} day streak`:''}</p></div>
+    ${!Array.isArray(S.courses) || !S.name ? `<a class="card tint row" href="#welcome/1" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${ico('spark',24)}<span style="flex:1"><b>Add your name and courses</b><br><span class="small muted">So you only get questions for the courses you take.</span></span>${ico('arrow',20)}</a>` : ''}
+    <div><h1>${hello}${S.name ? ', '+esc(S.name) : ''}.</h1><p class="muted" style="margin-top:6px">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}${st?` · ${st} day streak`:''}</p></div>
     ${up.length ? `<div class="countdown">${up.map(e => { const d=daysUntil(e.date); const c=subj(e.subject).colour;
       return `<div class="cd" style="box-shadow:4px 4px 0 ${c}"><div class="n">${d===0?'Today':d}</div><div class="l">${d===0?'':d===1?'day to go':'days to go'}</div><div class="small" style="margin-top:6px"><b>${esc(e.label)}</b><br><span class="muted">${fmtDate(e.date)}</span></div></div>`; }).join('')}</div>` : ''}
     <a class="card tint" href="#read/${nx.id}" style="text-decoration:none;color:var(--ink)">
@@ -1056,7 +1056,7 @@ async function viewGroup(arg){
       <h1>Study with friends</h1>
       <p class="muted">Share notes and tests, chat, and challenge each other to games. Only people with your group code can get in.</p>
       <div class="card stack">
-        <div class="field"><label for="gn">Your name in the group</label><input id="gn" maxlength="24" value="${esc(S.group?.me||'')}" placeholder="First name or nickname"></div>
+        <div class="field"><label for="gn">Your name in the group</label><input id="gn" maxlength="24" value="${esc(S.group?.me||S.name||'')}" placeholder="First name or nickname"></div>
         <div class="field"><label for="gc">Group code</label><input id="gc" maxlength="8" value="${esc(joinCode)}" placeholder="8 letters, from a friend" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"></div>
         <button class="btn dark block" id="join">${ico('group',20,'#fff')} Join the group</button>
       </div>
@@ -1256,7 +1256,9 @@ function viewWelcome(arg){
       </div>${nav(1,'Let\u2019s set it up')}</div>`;
     if (step === 1) { if (!Array.isArray(S.courses)) { S.courses = []; save(); }
       html = `<div class="stack">${dots}
-      <div><div class="eyebrow">Step 1 of 3</div><h1 style="margin-top:6px">Pick your courses</h1>
+      <div><div class="eyebrow">Step 1 of 3</div><h1 style="margin-top:6px">About you</h1></div>
+      <div class="field"><label for="wname">Your first name</label><input id="wname" maxlength="24" autocomplete="given-name" value="${esc(S.name||'')}" placeholder="e.g. Jaden"></div>
+      <div><h2 style="margin-top:4px">Pick your courses</h2>
       <p class="muted" style="margin-top:8px">Tap every course you take. You'll only get notes, questions, games and facts for these. Change them any time in <b>Me</b>.</p></div>
       ${courseTiles()}
       ${nav(2,'Next: home screen')}</div>`; }
@@ -1300,7 +1302,10 @@ function viewWelcome(arg){
       <div class="sticky-foot row" style="flex-wrap:nowrap"><button class="btn ghost" id="back" aria-label="Back">${ico('back',20)}</button><button class="btn block" id="next">Start studying ${ico('arrow',20)}</button></div></div>`;
     $('#app').innerHTML = html;
     $('#back')?.addEventListener('click', () => { step--; render(); });
-    $('#next').onclick = () => { if (step === 4) return done(); if (step === 1 && !(S.courses||[]).length) return toast('Pick at least one course'); step++; render(); };
+    $('#next').onclick = () => { if (step === 4) return done();
+      if (step === 1) { const nm = $('#wname').value.trim(); if (!nm) { $('#wname').focus(); return toast('Add your first name'); } S.name = nm; save(); if (!(S.courses||[]).length) return toast('Pick at least one course'); }
+      step++; render(); };
+    $('#wname')?.addEventListener('input', e => { S.name = e.target.value.trim(); localStorage.setItem(KEY, JSON.stringify(S)); });
     document.querySelectorAll('[data-course]').forEach(b => b.onclick = () => { toggleCourse(b.dataset.course); render(); });
     document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { dev = b.dataset.dev; render(); });
     $('#inst')?.addEventListener('click', async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); });
@@ -1365,6 +1370,7 @@ function viewMe(){
       <div class="row" style="margin-top:14px"><button class="btn ghost small" id="test">Send me one now</button><button class="btn ghost small" id="cal">Add facts to my calendar</button></div>
       <p class="muted small" style="margin-top:8px">The calendar reminds you even when the app is closed.</p>
     </div>
+    <div class="card"><div class="field"><label for="mname">Your first name</label><input id="mname" maxlength="24" value="${esc(S.name||'')}" placeholder="e.g. Jaden"></div></div>
     <div class="card"><h2>My courses</h2><p class="muted small" style="margin-top:4px">You only get notes, questions, games and facts for the courses you tick.</p><div style="margin-top:12px">${courseTiles()}</div></div>
     <div class="card"><h2>Exams</h2><div class="stack" style="gap:10px;margin-top:12px" id="exams">${exams().map((e,i)=>`<div class="row" style="gap:8px"><span class="dot" style="background:${subj(e.subject).colour}"></span><input class="grow" style="flex:1;min-width:140px;border:2px solid var(--ink);border-radius:12px;padding:10px" value="${esc(e.label)}" data-el="${i}"><input type="date" value="${e.date}" data-ed="${i}" style="border:2px solid var(--ink);border-radius:12px;padding:9px"></div>`).join('')}</div></div>
     <div class="card"><h2>Look</h2><div class="skins" style="margin-top:12px">${SKINS.map(([c,n,col])=>`<button data-skin="${c}" aria-pressed="${S.settings.skin===c}"><i style="background:${col}"></i>${n}</button>`).join('')}</div></div>
@@ -1379,6 +1385,7 @@ function viewMe(){
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.settings.times.splice(+b.dataset.del,1); save(); viewMe(); });
   $('#addTime').onclick = () => { S.settings.times.push('18:00'); S.settings.times.sort(); save(); viewMe(); };
   $('#cal').onclick = downloadCalendar;
+  $('#mname').onchange = e => { S.name = e.target.value.trim(); save(); toast('Saved'); };
   document.querySelectorAll('[data-course]').forEach(b => b.onclick = () => { toggleCourse(b.dataset.course); if (!S.courses.length) { toggleCourse(b.dataset.course); return toast('Keep at least one course'); } viewMe(); });
   $('#test').onclick = async () => { if (await enableNotify()) { S.settings.notify = true; save(); notifyFact(factFor(new Date(), Date.now()%50)); $('#notify').checked = true; } };
   document.querySelectorAll('[data-el]').forEach(inp => inp.onchange = () => editExam(+inp.dataset.el, 'label', inp.value));
