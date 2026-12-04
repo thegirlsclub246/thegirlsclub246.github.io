@@ -83,6 +83,8 @@ textarea{min-height:96px;resize:vertical}
 .next p{margin:0;color:#e6ebff}
 .next a{justify-self:start;background:var(--gold);color:var(--ink);text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px}
 .install ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:.92rem}
+.sample{position:relative;opacity:.45;pointer-events:none;user-select:none;-webkit-user-select:none;filter:grayscale(.3);margin-top:12px;list-style:none;padding:0}
+.sample-tag{position:absolute;top:-10px;right:12px;z-index:2;background:var(--ink);color:#fff;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
 .example{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--soft);color:var(--muted);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 footer{color:var(--muted);font-size:.8rem;text-align:center;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 footer a{color:var(--blue)}
@@ -118,7 +120,7 @@ footer a{color:var(--blue)}
     </section>
 
     <section class="card" aria-labelledby="h-basket">
-      <div class="head"><h2 id="h-basket">My basket</h2><button class="btn ghost sm" id="clearEx" hidden>Clear examples</button></div>
+      <div class="head"><h2 id="h-basket">My basket</h2></div>
       <div class="row">
         <input type="text" id="newTask" placeholder="Add one task" aria-label="Add one task">
         <button class="btn" id="addBtn">Add</button>
@@ -187,8 +189,10 @@ var S=null;
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!Array.isArray(S.tasks)){
-    S={tasks:EXAMPLES.map(function(t,i){return{id:uid()+i,title:t,top:i<2,done:false,doneDay:"",ex:true}}),day:dayKey(),focus:{},doneDays:[]};
+    S={tasks:[],day:dayKey(),focus:{},doneDays:[]};
   }
+  // examples are never saved: remove any left over from the old version
+  S.tasks=S.tasks.filter(function(t){return !t.ex});
   S.focus=S.focus||{};S.doneDays=S.doneDays||[];
   // new day: clear yesterday's ticks out of view, reset the top 3
   var today=dayKey();
@@ -209,6 +213,10 @@ function li(t){
     '<button class="icon'+(t.top?' on':'')+'" data-a="top" aria-label="'+(t.top?'Remove from top 3':'Add to top 3')+'">'+(t.top?'★':'☆')+'</button>'+
     '<button class="icon" data-a="del" aria-label="Delete task">✕</button></li>';
 }
+function sample(list,top){
+  return '<li class="sample" aria-hidden="true" inert><span class="sample-tag">Example only</span><ul style="list-style:none;margin:0;padding:0">'+
+    list.map(function(t){return li({id:"",title:t,top:!!top,done:false})}).join("")+'</ul></li>';
+}
 function streak(){
   var set={};S.doneDays.forEach(function(d){set[d]=1});
   var n=0,d=new Date();
@@ -222,11 +230,10 @@ function render(){
   var n=Math.floor(Date.now()/864e5);
   $("#nudge").innerHTML="<b>Today's nudge</b><span>"+esc(NUDGES[n%NUDGES.length])+"</span>";
   var top=S.tasks.filter(function(t){return t.top});
-  $("#top").innerHTML=top.length?top.map(li).join("")+(top.length>3?'<li class="hint" style="padding-top:8px">That\'s '+top.length+'. Three is plenty for one day.</li>':''):'<li class="empty">Nothing picked yet. Star ☆ up to three tasks from your basket.</li>';
+  $("#top").innerHTML=top.length?top.map(li).join("")+(top.length>3?'<li class="hint" style="padding-top:8px">That\'s '+top.length+'. Three is plenty for one day.</li>':''):'<li class="empty">Nothing picked yet. Star ☆ up to three tasks from your basket.</li>'+(S.tasks.length?'':sample(EXAMPLES.slice(0,2),true));
   var rest=S.tasks.filter(function(t){return !t.top});
   rest.sort(function(a,b){return a.done-b.done});
-  $("#basket").innerHTML=rest.length?rest.map(li).join(""):'<li class="empty">Your basket is empty. Nice work.</li>';
-  $("#clearEx").hidden=!S.tasks.some(function(t){return t.ex});
+  $("#basket").innerHTML=rest.length?rest.map(li).join(""):(S.tasks.length?'<li class="empty">Your basket is empty. Nice work.</li>':'<li class="empty">Your basket is empty. Add your first task above.</li>'+sample(EXAMPLES.slice(2)));
   $("#doneToday").textContent=S.tasks.filter(function(t){return t.done&&t.doneDay===today}).length;
   $("#focusToday").textContent=S.focus[today]||0;
   $("#streak").textContent=streak();
@@ -258,7 +265,6 @@ $("#dumpBtn").onclick=function(){
   if(!c){toast("Type a few things first.");return}
   $("#dump").value="";save();render();toast(c+" thing"+(c===1?"":"s")+" in your basket. Your head is lighter.");
 };
-$("#clearEx").onclick=function(){S.tasks=S.tasks.filter(function(t){return !t.ex});save();render()};
 
 // timer
 var left=900,run=null;

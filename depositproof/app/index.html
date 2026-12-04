@@ -63,6 +63,8 @@ textarea{min-height:64px;resize:vertical}
 label.field{display:flex;flex-direction:column;gap:6px;font-size:.875rem;font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:4px;font:600 .72rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .pill.draft{background:color-mix(in srgb,var(--fair) 16%,transparent);color:var(--fair)}
+.sample{position:relative;opacity:.45;pointer-events:none;user-select:none;-webkit-user-select:none;filter:grayscale(.3);margin-top:10px}
+.sample-tag{position:absolute;top:-10px;right:12px;z-index:2;background:var(--ink);color:#fff;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
 .pill.example{background:color-mix(in srgb,var(--na) 18%,transparent);color:var(--muted)}
 .hero{padding-block:16px 4px}
 .hero p{margin-top:8px;color:var(--muted);max-width:52ch}
@@ -657,12 +659,13 @@ const KIND = { in: 'Move-in', out: 'Move-out' };
 let S = { properties: [], inspections: [] };
 let view = { name: location.hash === '#plans' ? 'pricing' : 'home' }; /* shopbajanbb.com/depositproof/app/#plans opens the Plans page */
 
-function seed(){
-  S.properties.push({
-    id: uid(), example: true, name: 'Alder Court 2B', address: '14 Alder Court, Unit 2B',
-    rooms: ['Entry & hallway','Living room','Kitchen','Bedroom','Bathroom'].map(n => makeRoom(n))
-  });
+/* Example property: only ever shown as a faded "Example only" preview, never saved. */
+let exProp;
+function exampleProp(){
+  return exProp || (exProp = { id: '', name: 'Alder Court 2B', address: '14 Alder Court, Unit 2B',
+    rooms: ['Entry & hallway','Living room','Kitchen','Bedroom','Bathroom'].map(n => makeRoom(n)) });
 }
+const sample = h => `<div class="sample" aria-hidden="true" inert><span class="sample-tag">Example only</span>${h}</div>`;
 const prop = id => S.properties.find(p => p.id === id);
 const insp = id => S.inspections.find(i => i.id === id);
 const reportId = i => 'DP-' + i.id.slice(0, 6).toUpperCase();
@@ -693,7 +696,7 @@ const thumbsHTML = (photos, removable, cpId) => photos.map(p => `<figure class="
 
 /* ---------- views ---------- */
 function vHome(){
-  const props = S.properties.map(p => {
+  const card = p => {
     const last = S.inspections.filter(i => i.propertyId === p.id).sort((a,b) => (b.date||'').localeCompare(a.date||''))[0];
     return `<div class="card stack">
       <div class="row between"><div class="grow"><button class="prop-title" data-act="prop" data-id="${p.id}"><h2>${esc(p.name || 'Untitled property')}</h2></button><p class="muted small">${esc(p.address || 'No address yet')}</p></div>${p.example ? '<span class="pill example">Example</span>' : ''}</div>
@@ -708,7 +711,8 @@ function vHome(){
         <button class="btn sm" data-act="walk" data-id="${p.id}">360° walk-through${panoCount(p) ? ' · ' + panoCount(p) : ''}</button>
         <button class="btn sm" data-act="access" data-id="${p.id}">Access instructions</button>
       </div></div>`;
-  }).join('');
+  };
+  const props = S.properties.map(card).join('');
   const reps = S.inspections.slice().sort((a,b) => (b.createdAt||0) - (a.createdAt||0)).map(i => {
     const p = prop(i.propertyId);
     return `<button data-act="openinsp" data-id="${i.id}"><div class="grow"><b>${KIND[i.kind]} · ${esc(p ? p.name : i.propertyName)}</b><div class="small muted">${esc(fmtDay(i.date))}${i.tenantName ? ' · ' + esc(i.tenantName) : ''}</div></div>${i.status === 'signed' ? '<span class="pill">Signed</span>' : '<span class="pill draft">In progress</span>'}</button>`;
@@ -726,11 +730,11 @@ function vHome(){
       return `<button class="card resume" data-act="openinsp" data-id="${dr.id}" style="text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%"><div class="grow"><span class="eyebrow">Pick up where you left off</span><b style="display:block">${KIND[dr.kind]} · ${esc(dr.propertyName)}</b><span class="small muted">${esc(where)} · step ${st + 1} of ${n + 3}</span></div><span class="btn primary sm">Continue</span></button>`; })()}
     ${S.inspections.some(x => x.status === 'signed') && (!S.lastBackup || Date.now() - S.lastBackup > 14 * 864e5) ? `<p class="lock-note">${S.lastBackup ? 'It\'s been a while since your last backup.' : 'You have signed reports that only live on this phone.'} <button class="btn ghost sm" data-act="backup">Download a backup</button></p>` : ''}
     <section class="stack"><div class="row between"><h2>Properties</h2><button class="btn sm" data-act="addprop">+ Add property</button></div>
-      ${props || '<div class="empty">No properties yet. Add one to build its walkthrough.</div>'}</section>
+      ${props || ('<div class="empty">No properties yet. Add one to build its walkthrough.</div>' + sample(card(exampleProp())))}</section>
     ${isBusiness() ? `<section class="card stack"><div class="row between"><div class="grow"><span class="eyebrow">Business</span><h2>${esc((S.company && S.company.name) || 'Your company')}</h2></div><span class="small muted">${S.properties.filter(x => !x.example).length} of ${plan().units} units</span></div>
       <div class="row"><button class="btn primary sm" data-act="portfolio">Portfolio</button><button class="btn sm" data-act="import">Import units</button><button class="btn sm" data-act="company">Company profile</button><button class="btn sm" data-act="exportcsv">Export reports</button></div></section>`
       : `<p class="small muted">Managing many units for a company? <button class="btn ghost sm" data-act="pricing" data-reason="business">See the Business plan</button></p>`}
-    <section class="stack"><h2>Reports</h2>${reps ? `<div class="list">${reps}</div>` : '<div class="empty">Reports you start show up here. Tap <b>Start move-in</b> on a property to begin.</div>'}</section>
+    <section class="stack"><h2>Reports</h2>${reps ? `<div class="list">${reps}</div>` : '<div class="empty">Reports you start show up here. Tap <b>Start move-in</b> on a property to begin.</div>' + (S.properties.length ? '' : sample('<div class="list"><button><div class="grow"><b>Move-in · Alder Court 2B</b><div class="small muted">' + esc(fmtDay(new Date().toISOString().slice(0, 10))) + ' · Tenant name</div></div><span class="pill">Signed</span></button></div>'))}</section>
     <section class="stack"><h2>Your data</h2>
       <div class="trust">
         <div><b>Private by default</b>Reports and photos stay on this phone. Nothing is uploaded to a server.</div>
@@ -1569,7 +1573,7 @@ function vProps(){
     <div class="stack"><p class="eyebrow">Properties</p><h1>Your properties</h1>
       <p class="muted small">${own} of ${lim} on your ${esc(planLabel().replace(/<[^>]+>/g, ''))} plan. Tap a property to start a report, edit its rooms, or delete it.</p></div>
     <button class="btn primary" data-act="addprop" style="align-self:flex-start">${ico('plus', 'ic sm')} Add a property</button>
-    <div class="stack">${S.properties.map(propCard).join('') || '<div class="empty">No properties yet. Add one to build its walkthrough.</div>'}</div>
+    <div class="stack">${S.properties.map(propCard).join('') || '<div class="empty">No properties yet. Add one to build its walkthrough.</div>' + sample(propCard(exampleProp()))}</div>
     <p class="small muted">To delete a property, open it and tap <b>Delete property</b> at the bottom. Its signed reports are kept.</p>
   </div>`;
 }
@@ -2429,7 +2433,8 @@ select{max-width:100%}
 (async () => {
   try { const raw = await kv('get', 'state'); if (raw) S = JSON.parse(raw); } catch (e) {}
   if (!S.properties) S.properties = []; if (!S.inspections) S.inspections = [];
-  if (!S.seeded) { S.seeded = true; if (!S.properties.length) seed(); save(); }
+  /* Examples are never saved: remove an untouched example property left by the old version. */
+  { const n = S.properties.length; S.properties = S.properties.filter(p => !p.example || S.inspections.some(i => i.propertyId === p.id)); if (S.properties.length !== n) save(); }
   S.properties.forEach(p => { if (p.example && !p.access) { p.access = clone(EXAMPLE_ACCESS); save(); } });
   render(false);
   initDictation();
