@@ -173,6 +173,18 @@ body.guide .sticky-foot{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-
 .mcell.ok{background:var(--accent-soft);border-color:var(--accent);box-shadow:none;opacity:.7}
 .mcell.bad{background:var(--coral-soft);border-color:#A33A28;animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* Group */
+.msgs{display:flex;flex-direction:column;gap:10px;max-height:55vh;min-height:200px;overflow:auto;padding:4px}
+.msg{max-width:85%;align-self:flex-start}
+.msg.me{align-self:flex-end;text-align:right}
+.msg .who{font-size:.75rem;color:var(--muted);font-weight:700;margin:0 6px 3px}
+.msg .bubble{display:inline-block;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:9px 13px;white-space:pre-wrap;word-break:break-word}
+.msg.me .bubble{background:var(--pop-soft);border-radius:16px 16px 4px 16px}
+.msg .del{font-size:.72rem;padding:0;margin-left:4px}
+.board{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.board li.me{border-color:var(--ink);background:var(--pop-soft)}
+.board .pos{width:28px;text-align:center;font-weight:800}
 /* Forms */
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-weight:700;font-size:.95rem}
@@ -245,7 +257,8 @@ function save(){ localStorage.setItem(KEY, JSON.stringify(S)); syncToWorker(); }
 
 const subjects = () => D.subjects.concat(S.mySubjects || []);
 const subj = id => subjects().find(s => s.id === id) || { id, name: id, colour: '#56607A' };
-const topics = () => D.topics.filter(t => !S.hidden.includes(t.id)).concat(S.myTopics);
+let topicSource = null;
+const topics = () => topicSource || D.topics.filter(t => !S.hidden.includes(t.id)).concat(S.myTopics);
 const topic = id => topics().find(t => t.id === id);
 const exams = () => (S.exams || D.exams).slice().sort((a,b) => a.date.localeCompare(b.date));
 
@@ -283,6 +296,7 @@ const I = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   back:'<path d="M15 5l-7 7 7 7"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  group:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5"/><path d="M15.5 14.6c2.6-.3 4.6 1.3 5.3 4.4"/>',
   test:'<path d="M9 3h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8 12l2 2 4-4M8 17h8"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
@@ -355,15 +369,17 @@ function covers(summary, point){
 }
 
 /* ---------- Router ---------- */
-const TABS = [['today','Today','home'],['notes','Notes','notes'],['study','Summarise','pen'],['practice','Practice','test'],['ask','Ask AI','chat']];
+const TABS = [['today','Today','home'],['notes','Notes','notes'],['study','Summarise','pen'],['practice','Practice','test'],['group','Group','group']];
 let pipArm = null;
 function route(){
   const [view, arg, arg2] = location.hash.replace(/^#/,'').split('/');
   const v = view || 'today';
   if (v !== 'welcome') document.body.classList.remove('guide');
+  topicSource = null; R = Math.random;
+  if (v !== 'group') Grp.unsubChat?.();
   const tab = {topic:'notes',add:'notes',edit:'notes',upload:'notes',read:'study',cards:'practice',test:'practice',game:'practice'}[v] || v;
   $('#tabs').innerHTML = TABS.map(([id,label,icon]) => `<a href="#${id}" ${id===tab?'aria-current="page"':''}>${ico(icon,24)}<span>${label}</span></a>`).join('');
-  const views = { today:viewToday, notes:viewNotes, topic:viewTopic, study:viewStudyHome, read:viewRead, cards:viewCards, me:viewMe, add:viewEdit, edit:viewEdit, practice:viewPractice, test:viewTest, welcome:viewWelcome, upload:viewUpload, ask:viewAsk, game:viewGame };
+  const views = { today:viewToday, notes:viewNotes, topic:viewTopic, study:viewStudyHome, read:viewRead, cards:viewCards, me:viewMe, add:viewEdit, edit:viewEdit, practice:viewPractice, test:viewTest, welcome:viewWelcome, upload:viewUpload, ask:viewAsk, game:viewGame, group:viewGroup };
   (views[v] || viewToday)(decodeURIComponent(arg||''), arg2||'');
   window.scrollTo(0,0);
 }
@@ -401,7 +417,7 @@ function viewToday(){
     <div class="tiles">
       ${tile('#study','pen','var(--accent)','Read & summarise','Read a topic, then write it in your own words.')}
       ${tile('#practice','test','#3A5BA0','Practice test','Exam-style questions with a score.')}
-      ${tile('#cards','cards','var(--coral)','Study cards','Fill-the-gap cards you can pop out.')}
+      ${tile('#group','group','var(--coral)','Study group','Chat, share notes and challenge friends.')}
       ${tile('#ask','chat','var(--ink)','Ask AI','Stuck? Ask about any topic.')}
     </div>
     ${S.tests && S.tests.length ? (() => { const t=S.tests[S.tests.length-1]; return `<a class="card flat" href="#practice" style="text-decoration:none;color:var(--ink)"><div class="row between"><b>Last practice test</b><span class="tag ${t.score/t.total>=.7?'done':'due'}">${t.score} / ${t.total}</span></div><p class="muted small" style="margin-top:4px">${esc(t.label)} · ${fmtDate(t.date)}</p></a>`; })() : ''}
@@ -445,6 +461,7 @@ function viewTopic(id){
       <a class="btn ghost small" href="#test/${id}">${ico('test',18)} Test me</a>
       <a class="btn ghost small" href="#ask/${id}">${ico('chat',18)} Ask AI</a>
       <button class="btn ghost small" id="pop">${ico('pip',18)} Pop out</button>
+      ${Grp.code ? `<button class="btn ghost small" id="shareG">${ico('group',18)} Share with group</button>` : ''}
     </div>
     ${t.file ? `<button class="card flat row" id="openFile" style="text-align:left;width:100%">${ico('file',24)}<span style="flex:1"><b>${esc(t.file.name)}</b><br><span class="muted small">Open the original document</span></span>${ico('arrow',20)}</button>` : ''}
     <article class="card note">${md(t.body)}</article>
@@ -456,6 +473,7 @@ function viewTopic(id){
     <div class="row"><a class="link" href="#edit/${id}">Edit these notes</a></div>
   </div>`;
   $('#pop').onclick = () => popOut({ mode:'note', topicId:id });
+  $('#shareG')?.addEventListener('click', () => shareTopic(t));
   $('#openFile')?.addEventListener('click', async () => { const blob = await idb('get', t.file.key); if (!blob) return toast('The original file is on the device it was uploaded from');
     const url = URL.createObjectURL(blob); window.open(url, '_blank') || (location.href = url); });
   armVideoPip(() => ({ mode:'note', topicId:id }));
@@ -691,7 +709,7 @@ function viewPractice(){
 function makeQuestions(pick){
   const ts = topics().filter(pick);
   const qs = [];
-  for (const t of ts) for (const q of (t.questions||[])) qs.push({ t, q:q.q, options:shuffled(q.options, Math.random()*999|0), answer:q.answer, why:q.why||'' });
+  for (const t of ts) for (const q of (t.questions||[])) qs.push({ t, q:q.q, options:shuffled(q.options, R()*999|0), answer:q.answer, why:q.why||'' });
   const answers = [];
   for (const t of topics()) for (const p of (t.points||[])) { const z = cloze(p, t); if (z.answer) answers.push({ a:z.answer, subject:t.subject }); }
   for (const t of ts) for (const p of (t.points||[])) {
@@ -699,15 +717,15 @@ function makeQuestions(pick){
     const isNum = /^\d+$/.test(z.answer.replace(/[^\d]/g,'')) && /\d/.test(z.answer);
     const digits = z.answer.replace(/\D/g,'').length;
     let pool = answers.filter(x => x.a.toLowerCase() !== z.answer.toLowerCase() && (/\d/.test(x.a) === isNum) && (!isNum || x.a.replace(/\D/g,'').length === digits));
-    pool.sort((a,b) => (b.subject===t.subject) - (a.subject===t.subject) || Math.random()-.5);
+    pool = shuffled(pool, R()*999|0); pool.sort((a,b) => (b.subject===t.subject) - (a.subject===t.subject));
     const opts = [];
     for (const x of pool) { if (!opts.some(o => o.toLowerCase()===x.a.toLowerCase())) opts.push(x.a); if (opts.length===3) break; }
     if (isNum && opts.length < 3) { const n = parseInt(z.answer.replace(/\D/g,''),10); for (const d of [1,-1,2,-2,3,4,-3,10]) { const c=String(n+d); if (!opts.includes(c) && c!==z.answer) opts.push(c); if (opts.length===3) break; } }
     if (opts.length < 2) continue;
     const up = /^\p{Lu}/u.test(z.answer); for (let k=0;k<opts.length;k++) if (!/^\p{Lu}{2,}/u.test(opts[k])) opts[k] = (up ? opts[k][0].toUpperCase() : opts[k][0].toLowerCase()) + opts[k].slice(1);
-    qs.push({ t, q: z.before + '_____' + z.after, options: shuffled(opts.concat([z.answer]), Math.random()*999|0), answer: z.answer, why: p });
+    qs.push({ t, q: z.before + '_____' + z.after, options: shuffled(opts.concat([z.answer]), R()*999|0), answer: z.answer, why: p });
   }
-  return shuffled(qs, Math.random()*999|0);
+  return shuffled(qs, R()*999|0);
 }
 function viewTest(arg){
   let label = 'All subjects', pick = () => true;
@@ -740,6 +758,7 @@ function viewTest(arg){
   };
   const finish = () => {
     (S.tests ||= []).push({ date:new Date().toISOString(), label, score, total:qs.length });
+    postScore({ game:'test', score: Math.round(score/qs.length*100), label: score+' / '+qs.length+' · '+label });
     S.tests = S.tests.slice(-50);
     const today = dayKey();
     for (const m of missed) { const r = S.review[m.t.id]; S.review[m.t.id] = { level: r ? Math.max(0, r.level-1) : 0, due: today }; }
@@ -762,6 +781,8 @@ function viewTest(arg){
 
 
 /* ---------- Learning games ---------- */
+let R = Math.random;
+function seeded(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const GAMES = [
   ['speed','Speed round','var(--coral)','spark','60 seconds. Answer as many as you can. Streaks score extra.'],
   ['match','Match up','#3A5BA0','cards','Match each clue to its missing word, against the clock.'],
@@ -770,23 +791,30 @@ const GAMES = [
 const best = g => (S.best||{})[g] || 0;
 function setBest(g, v, lowerIsBetter){ S.best ||= {}; const old = S.best[g]; const isNew = !old || (lowerIsBetter ? v < old : v > old); if (isNew) S.best[g] = v; return isNew; }
 function gamePool(){ const out=[]; for (const t of topics()) for (const p of (t.points||[])) { const z = cloze(p, t); if (z.answer) out.push({ p, t, z }); } return out; }
-function viewGame(g){
-  header('Practice', '#practice');
+function viewGame(g, chId){
+  const ch = chId ? (Grp.challenges||[]).find(c => c.id === chId) : null;
+  if (chId && !ch) { toast('Open the group first to play this challenge'); location.hash = '#group'; return; }
+  header(ch ? 'Group' : 'Practice', ch ? '#group' : '#practice');
   const info = GAMES.find(x => x[0]===g); if (!info) return (location.hash='#practice');
+  const arm = () => { if (ch) { topicSource = challengeTopics(); R = seeded(ch.seed); } };
+  arm();
   const pool = gamePool();
   if (pool.length < 5) { $('#app').innerHTML = `<div class="card flat"><p class="muted">Add a few more notes with key points to play.</p></div>`; return; }
   const intro = () => { $('#app').innerHTML = `<div class="stack">
       <div class="card" style="text-align:center;box-shadow:5px 5px 0 ${info[2]}"><span class="icon-tile" style="background:${info[2]};margin:0 auto">${ico(info[3],28,'#fff')}</span>
-        <h1 style="margin-top:12px">${info[1]}</h1><p class="muted" style="margin-top:8px">${info[4]}</p>
+        ${ch ? `<div class="eyebrow" style="margin-top:12px">Group challenge from ${esc(ch.byName)}</div>` : ''}
+        <h1 style="margin-top:12px">${info[1]}</h1><p class="muted" style="margin-top:8px">${info[4]}${ch ? ' Everyone gets the same questions.' : ''}</p>
         <p style="margin-top:12px"><b>Your best: ${best(g) ? (g==='match' ? best(g)+'s' : best(g)+' points') : 'not played yet'}</b></p>
         <button class="btn block" id="go" style="margin-top:16px">Play ${ico('arrow',20)}</button></div></div>`;
-    $('#go').onclick = ({ speed:playSpeed, match:playMatch, tf:playTF })[g]; };
+    $('#go').onclick = () => { arm(); ({ speed:playSpeed, match:playMatch, tf:playTF })[g](); }; };
   const end = (score, label, isNew) => {
     markStudied(); save();
+    topicSource = null; R = Math.random;
+    postScore({ game:g, score, label, challenge: ch ? ch.id : null });
     $('#app').innerHTML = `<div class="stack"><div class="card" style="text-align:center">
       <div class="eyebrow">${info[1]}</div><div style="font-family:var(--display);font-weight:800;font-size:3.2rem;line-height:1.1;margin-top:8px">${label}</div>
       <p style="margin-top:8px">${isNew ? '<b style="color:var(--accent)">New personal best!</b>' : 'Your best: ' + (g==='match' ? best(g)+'s' : best(g)+' points')}</p>
-      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="again">Play again</button><a class="btn ghost" href="#practice">Done</a></div></div></div>`;
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="again">Play again</button>${Grp.code ? `<a class="btn ghost" href="#group/scores">Group scores</a>` : `<a class="btn ghost" href="#practice">Done</a>`}</div></div></div>`;
     $('#again').onclick = intro;
   };
   const timerBar = () => `<div class="row between"><b id="clock" style="font-family:var(--display);font-size:1.6rem"></b><span class="tag" id="pts">0 points</span></div><div class="progress"><i id="tbar" style="width:100%;transition:width 1s linear"></i></div>`;
@@ -809,7 +837,7 @@ function viewGame(g){
     show();
   }
   function playMatch(){
-    const pick = shuffled(pool, Math.random()*999|0).filter((x,k,a) => a.findIndex(y => y.z.answer.toLowerCase()===x.z.answer.toLowerCase())===k).slice(0, 5);
+    const pick = shuffled(pool, R()*999|0).filter((x,k,a) => a.findIndex(y => y.z.answer.toLowerCase()===x.z.answer.toLowerCase())===k).slice(0, 5);
     const clues = shuffled(pick.map((x,k)=>({k, text:(x.z.before+'____'+x.z.after)})), 3), words = shuffled(pick.map((x,k)=>({k, text:x.z.answer})), 9);
     let sel = null, done = 0, mistakes = 0; const t0 = Date.now();
     $('#app').innerHTML = `<div class="stack"><div class="row between"><b id="clock" style="font-family:var(--display);font-size:1.6rem">0s</b><span class="tag" id="pts">0 of 5</span></div>
@@ -829,10 +857,10 @@ function viewGame(g){
   function playTF(){
     const answers = pool.map(x => x.z.answer);
     let i = 0, score = 0, streak = 0, left = 45;
-    const items = shuffled(pool, Math.random()*999|0).map(x => {
-      if (Math.random() < .5) return { text: x.p, truth: true, x };
+    const items = shuffled(pool, R()*999|0).map(x => {
+      if (R() < .5) return { text: x.p, truth: true, x };
       const isNum = /\d/.test(x.z.answer);
-      const alt = shuffled(answers.filter(a => a.toLowerCase()!==x.z.answer.toLowerCase() && /\d/.test(a)===isNum && (!isNum || a.length===x.z.answer.length)), Math.random()*99|0)[0]
+      const alt = shuffled(answers.filter(a => a.toLowerCase()!==x.z.answer.toLowerCase() && /\d/.test(a)===isNum && (!isNum || a.length===x.z.answer.length)), R()*99|0)[0]
         || (isNum ? String(parseInt(x.z.answer)+1) : null);
       return alt ? { text: x.z.before + alt + x.z.after, truth: false, x } : { text: x.p, truth: true, x };
     });
@@ -965,6 +993,167 @@ function addSubject(name){
   return sid;
 }
 
+
+/* ---------- Study group: shared notes, chat, challenges, scores (Firebase) ---------- */
+// Public web config (safe to publish; access is controlled by the Firestore rules).
+const FB_CONFIG = { apiKey: 'AIzaSyD3vNFUSjJD_Y7SnmRr7zrYreJSJR-4Ll0', authDomain: 'study-pocket-group.firebaseapp.com', projectId: 'study-pocket-group',
+  storageBucket: 'study-pocket-group.firebasestorage.app', messagingSenderId: '1042856315141', appId: '1:1042856315141:web:d6a284c57b8a1426fc0f6c' };
+const FBV = '10.14.1';
+const Grp = { code: S.group?.code || null, name: S.group?.name || '', challenges: [], fb: null };
+async function fb(){
+  if (Grp.fb) return Grp.fb;
+  if (!FB_CONFIG) throw new Error('not-configured');
+  const base = new URL('lib/fb/', location.href).href;
+  const [app, auth, fs] = await Promise.all([import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')]);
+  const a = app.initializeApp(FB_CONFIG);
+  const au = auth.getAuth(a);
+  if (!au.currentUser) await auth.signInAnonymously(au);
+  await new Promise(r => { const off = auth.onAuthStateChanged(au, u => { if (u) { off(); r(); } }); });
+  const db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache() });
+  Grp.fb = { fs, db, uid: au.currentUser.uid };
+  return Grp.fb;
+}
+const myName = () => S.group?.me || '';
+function gpath(...p){ const { fs, db } = Grp.fb; return p.length % 2 ? fs.collection(db, 'groups', Grp.code, ...p) : fs.doc(db, 'groups', Grp.code, ...p); }
+function newCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c=''; const r = crypto.getRandomValues(new Uint8Array(8)); for (const x of r) c += A[x % A.length]; return c; }
+// Challenges use the notes built into the app, so every friend gets exactly the same questions.
+function challengeTopics(){ return D.topics; }
+async function postScore({ game, score, label, challenge }){
+  if (!Grp.code) return;
+  try { const { fs, uid } = await fb(); await fs.addDoc(gpath('scores'), { uid, name: myName(), game, score, label: String(label).slice(0,80), challenge: challenge || null, at: fs.serverTimestamp() }); } catch (e) { console.warn(e); }
+}
+async function shareTopic(t){
+  try { const { fs, uid } = await fb(); const s = subj(t.subject);
+    await fs.setDoc(gpath('topics', 'u-'+uid.slice(0,6)+'-'+t.id.replace(/[^\w-]/g,'').slice(-30)), { uid, byName: myName(), subjectName: s.name, colour: s.colour, title: t.title, unit: t.unit||'', body: String(t.body).slice(0, 60000), points: (t.points||[]).slice(0, 40), questions: t.questions || [], at: fs.serverTimestamp() });
+    toast('Shared with ' + (Grp.name || 'the group'));
+  } catch (e) { console.warn(e); toast('Couldn’t share. Check your internet.'); }
+}
+function groupSubject(name, colour){
+  const ex = subjects().find(s => s.name.toLowerCase() === String(name).toLowerCase()); if (ex) return ex.id;
+  const sid = addSubject(name); const m = (S.mySubjects||[]).find(s => s.id === sid); if (m && colour) m.colour = colour; return sid;
+}
+let groupTab = 'chat';
+async function viewGroup(arg){
+  header();
+  if (arg) groupTab = arg;
+  const params = new URLSearchParams(location.search);
+  if (!Grp.code) {
+    const joinCode = (params.get('join') || '').toUpperCase();
+    $('#app').innerHTML = `<div class="stack">
+      <div class="label">Study group</div>
+      <h1>Study with friends</h1>
+      <p class="muted">Share notes and tests, chat, and challenge each other to games. Only people with your group code can get in.</p>
+      <div class="card stack">
+        <div class="field"><label for="gn">Your name in the group</label><input id="gn" maxlength="24" value="${esc(S.group?.me||'')}" placeholder="First name or nickname"></div>
+        <div class="field"><label for="gc">Group code</label><input id="gc" maxlength="8" value="${esc(joinCode)}" placeholder="8 letters, from a friend" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"></div>
+        <button class="btn dark block" id="join">${ico('group',20,'#fff')} Join the group</button>
+      </div>
+      <div class="card flat stack"><b>No group yet?</b><div class="field"><label for="gname">Group name</label><input id="gname" maxlength="30" placeholder="e.g. Exam crew"></div>
+        <button class="btn block" id="create">Start a new group</button></div>
+      <p class="muted small">Be kind in the chat. Anyone in the group can see what you post there.</p>
+    </div>`;
+    const need = () => { const n = $('#gn').value.trim(); if (!n) { toast('Add your name first'); $('#gn').focus(); return null; } return n; };
+    $('#join').onclick = async () => { const me = need(); if (!me) return; const code = $('#gc').value.trim().toUpperCase(); if (code.length < 6) return toast('Type the group code');
+      try { const { fs, uid } = await fb(); Grp.code = code; const g = await fs.getDoc(fs.doc(Grp.fb.db, 'groups', code));
+        if (!g.exists()) { Grp.code = null; return toast('No group with that code. Check it and try again.'); }
+        await fs.setDoc(gpath('members', uid), { uid, name: me, joined: fs.serverTimestamp() });
+        S.group = { code, name: g.data().name, me }; Grp.name = g.data().name; save(); history.replaceState(null, '', location.pathname + '#group'); viewGroup('chat');
+      } catch (e) { Grp.code = null; groupError(e); } };
+    $('#create').onclick = async () => { const me = need(); if (!me) return; const name = $('#gname').value.trim() || 'Study group';
+      try { const { fs, uid } = await fb(); const code = newCode();
+        await fs.setDoc(fs.doc(Grp.fb.db, 'groups', code), { name, createdBy: uid, at: fs.serverTimestamp() });
+        Grp.code = code; await fs.setDoc(gpath('members', uid), { uid, name: me, joined: fs.serverTimestamp() });
+        S.group = { code, name, me }; Grp.name = name; save(); viewGroup('chat'); toast('Group made. Share the code with your friends!');
+      } catch (e) { Grp.code = null; groupError(e); } };
+    return;
+  }
+  const joinLink = location.origin + location.pathname + '?join=' + Grp.code + '#group';
+  $('#app').innerHTML = `<div class="stack">
+    <div class="label">Study group</div>
+    <div class="row between"><h1>${esc(Grp.name)}</h1><a class="btn ghost small" href="#ask">${ico('chat',18)} Ask AI</a></div>
+    <div class="card tint row between" style="padding:12px 16px"><span><span class="small muted">Group code</span><br><b style="letter-spacing:.15em;font-size:1.2rem">${Grp.code}</b></span>
+      <button class="btn small" id="invite">Invite friends</button></div>
+    <div class="chips">${[['chat','Chat'],['shared','Shared notes'],['play','Challenges'],['scores','Scores']].map(([k,l])=>`<button class="chip" data-gt="${k}" aria-pressed="${groupTab===k}">${l}</button>`).join('')}</div>
+    <div id="gbody"><p class="muted">Loading…</p></div>
+    <button class="link" id="leave" style="align-self:center;color:var(--muted)">Leave this group</button>
+  </div>`;
+  $('#invite').onclick = async () => { const text = `Join our study group "${Grp.name}" on Study Pocket. Code: ${Grp.code}\n${joinLink}`;
+    if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} } else { await navigator.clipboard.writeText(text).catch(()=>{}); toast('Invite copied. Paste it in your group chat.'); } };
+  document.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { location.hash = '#group/' + b.dataset.gt; });
+  $('#leave').onclick = () => { if (!confirm('Leave ' + Grp.name + '? You can join again with the code.')) return; Grp.unsubChat?.(); S.group = { me: myName() }; Grp.code = null; save(); viewGroup(); };
+  try { await fb(); } catch (e) { return groupError(e); }
+  const { fs, uid } = Grp.fb;
+  // keep shared topics and challenges handy
+  const body = $('#gbody');
+  if (groupTab === 'chat') {
+    body.innerHTML = `<div class="card flat" style="padding:12px"><div id="msgs" class="msgs"></div>
+      <form id="sendF" class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="msg" maxlength="1000" autocomplete="off" placeholder="Message the group" style="flex:1;border:2px solid var(--ink);border-radius:999px;padding:12px 16px;min-width:0">
+      <button class="btn small" aria-label="Send">${ico('arrow',18)}</button></form></div>`;
+    Grp.unsubChat?.();
+    Grp.unsubChat = fs.onSnapshot(fs.query(gpath('messages'), fs.orderBy('at','desc'), fs.limit(100)), q => {
+      const box = $('#msgs'); if (!box) return;
+      const list = q.docs.map(d => ({ id:d.id, ...d.data() })).reverse();
+      box.innerHTML = list.length ? list.map(m => `<div class="msg ${m.uid===uid?'me':''}"><div class="who">${esc(m.uid===uid?'You':m.name)}${m.at?` · ${m.at.toDate().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`:''}${m.uid===uid?` <button class="link del" data-del="${m.id}" aria-label="Delete">delete</button>`:''}</div><div class="bubble">${esc(m.text)}</div></div>`).join('')
+        : '<p class="muted small" style="text-align:center;padding:20px">No messages yet. Say hi, or ask the group a question!</p>';
+      box.scrollTop = box.scrollHeight;
+      box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => fs.deleteDoc(gpath('messages', b.dataset.del)));
+    }, groupError);
+    $('#sendF').onsubmit = async e => { e.preventDefault(); const t = $('#msg').value.trim(); if (!t) return; $('#msg').value = '';
+      try { await fs.addDoc(gpath('messages'), { uid, name: myName(), text: t.slice(0,1000), at: fs.serverTimestamp() }); } catch (err) { groupError(err); } };
+  }
+  if (groupTab === 'shared') {
+    const q = await fs.getDocs(fs.query(gpath('topics'), fs.orderBy('at','desc'), fs.limit(200)));
+    const list = q.docs.map(d => ({ gid:d.id, ...d.data() }));
+    body.innerHTML = `<div class="stack">
+      <p class="muted small">Notes your group has shared. Add any to your own notes to read, summarise and test yourself. To share yours, open a topic and tap <b>Share with group</b>.</p>
+      ${list.length ? `<div class="card"><div class="list">${list.map(t => { const have = S.myTopics.some(x => x.gid === t.gid);
+        return `<div class="item"><span class="dot" style="background:${esc(t.colour||'#56607A')}"></span><div class="t"><b>${esc(t.title)}</b><small>${esc(t.subjectName)} · shared by ${esc(t.uid===uid?'you':t.byName)} · ${(t.points||[]).length} key points</small></div>
+          ${t.uid===uid ? `<button class="link" data-unshare="${t.gid}">Remove</button>` : have ? '<span class="tag done">Added</span>' : `<button class="btn small" data-add="${t.gid}">Add</button>`}</div>`; }).join('')}</div></div>`
+        : `<div class="card flat"><p class="muted">Nothing shared yet. Open one of your topics and tap <b>Share with group</b>.</p></div>`}
+      <a class="btn ghost" href="#notes">${ico('notes',20)} Go to my notes</a></div>`;
+    body.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const t = list.find(x => x.gid === b.dataset.add);
+      const sid = groupSubject(t.subjectName, t.colour);
+      S.myTopics.push({ id:'my-g-'+t.gid, gid:t.gid, subject:sid, unit:t.unit || ('From ' + t.byName), title:t.title, body:t.body, points:t.points||[], questions:t.questions||[] });
+      save(); toast('Added to your notes'); viewGroup('shared'); });
+    body.querySelectorAll('[data-unshare]').forEach(b => b.onclick = async () => { await fs.deleteDoc(gpath('topics', b.dataset.unshare)); viewGroup('shared'); });
+  }
+  if (groupTab === 'play') {
+    const q = await fs.getDocs(fs.query(gpath('challenges'), fs.orderBy('at','desc'), fs.limit(15)));
+    Grp.challenges = q.docs.map(d => ({ id:d.id, ...d.data() }));
+    body.innerHTML = `<div class="stack">
+      <div class="card stack"><h2>Challenge the group</h2><p class="muted small">Everyone gets the same questions. Highest score wins.</p>
+        <div class="stack" style="gap:8px">${GAMES.map(([id,name,bg,icon])=>`<button class="opt" data-new="${id}"><span class="icon-tile" style="background:${bg};width:38px;height:38px">${ico(icon,20,'#fff')}</span><span>${name}</span></button>`).join('')}</div></div>
+      ${Grp.challenges.length ? `<div class="card flat"><h2>Challenges</h2><div class="list">${Grp.challenges.map(c => { const g = GAMES.find(x=>x[0]===c.game);
+        return `<a class="item" href="#game/${c.game}/${c.id}"><span class="icon-tile" style="background:${g[2]};width:38px;height:38px">${ico(g[3],20,'#fff')}</span><div class="t"><b>${g[1]}</b><small>from ${esc(c.uid===uid?'you':c.byName)}${c.at?' · '+fmtDate(c.at.toDate().toISOString()):''}</small></div><span class="btn small">Play</span></a>`; }).join('')}</div></div>` : ''}
+    </div>`;
+    body.querySelectorAll('[data-new]').forEach(b => b.onclick = async () => {
+      const ref = await fs.addDoc(gpath('challenges'), { uid, byName: myName(), game: b.dataset.new, seed: (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) + 1, at: fs.serverTimestamp() });
+      await fs.addDoc(gpath('messages'), { uid, name: myName(), text: `🏆 I started a ${GAMES.find(x=>x[0]===b.dataset.new)[1]} challenge. Open Challenges to play!`, at: fs.serverTimestamp() }).catch(()=>{});
+      const d = await fs.getDoc(ref); Grp.challenges.unshift({ id: ref.id, ...d.data() }); location.hash = `#game/${b.dataset.new}/${ref.id}`; });
+  }
+  if (groupTab === 'scores') {
+    const q = await fs.getDocs(fs.query(gpath('scores'), fs.orderBy('at','desc'), fs.limit(300)));
+    const all = q.docs.map(d => d.data());
+    const weekAgo = Date.now() - 7*864e5;
+    const boards = GAMES.map(([id,name]) => [id, name]).concat([['test','Practice tests (%)']]).map(([id, name]) => {
+      const lower = id === 'match'; const bestBy = {};
+      for (const x of all) { if (x.game !== id || !x.at || x.at.toMillis() < weekAgo) continue; const b = bestBy[x.uid]; if (!b || (lower ? x.score < b.score : x.score > b.score)) bestBy[x.uid] = x; }
+      const rows = Object.values(bestBy).sort((a,b) => lower ? a.score - b.score : b.score - a.score);
+      return { id, name, rows, lower };
+    }).filter(b => b.rows.length);
+    const chs = {}; for (const x of all) if (x.challenge) (chs[x.challenge] ||= []).push(x);
+    body.innerHTML = `<div class="stack"><p class="muted small">Best scores this week.</p>
+      ${boards.length ? boards.map(b => `<div class="card"><h2>${b.name}</h2><ol class="board">${b.rows.slice(0,10).map((r,k)=>`<li class="${r.uid===uid?'me':''}"><span class="pos">${['🥇','🥈','🥉'][k]||k+1}</span><span style="flex:1">${esc(r.uid===uid?'You':r.name)}</span><b>${b.id==='match'?r.score+'s':b.id==='test'?r.score+'%':r.score}</b></li>`).join('')}</ol></div>`).join('')
+        : `<div class="card flat"><p class="muted">No scores yet this week. Play a game or a practice test and your score shows up here.</p></div>`}
+      <a class="btn" href="#group/play">${ico('spark',20)} Start a challenge</a></div>`;
+  }
+}
+function groupError(e){
+  console.warn(e);
+  const msg = e && e.message === 'not-configured' ? 'The study group is being set up. Check back soon!' : !navigator.onLine ? 'You’re offline. The group needs internet.' : 'Something went wrong with the group. Try again in a moment.';
+  const b = $('#gbody') || $('#app'); if (b) b.insertAdjacentHTML('afterbegin', `<div class="card flat" style="border-color:var(--coral)"><p class="small">${msg}</p></div>`);
+}
+
 /* ---------- Ask AI (opens Claude with the question and the notes filled in) ---------- */
 function viewAsk(arg, mode){
   header();
@@ -1045,6 +1234,7 @@ function viewWelcome(arg){
         ${feat('pen','var(--accent)','Read & summarise','Read a topic, hide it, write it in your own words, then check what you covered.')}
         ${feat('test','var(--coral)','Practice tests and cards','Exam-style questions, and cards you can pop out over other apps.')}
         ${feat('bell','var(--ink)','Little facts through the day','Short reminders from your notes, so it sticks.')}
+        ${feat('group','#B5651D','Study group','Share notes, chat and challenge friends to games.')}
         ${feat('chat','#7A3E8E','Ask AI','Stuck on something? Ask, with your notes already filled in.')}
       </div>${nav(1,'Let\u2019s set it up')}</div>`;
     if (step === 1) { const h = HOW[dev]; html = `<div class="stack">${dots}
@@ -1080,7 +1270,8 @@ function viewWelcome(arg){
         <li>The app ticks the key points you covered. Rate how well you know it, and it comes back for review at the right time.</li>
         <li><b>Practice tab:</b> take a test. Wrong answers go back on your review list.</li>
         <li>Tap <b>Pop out</b> on cards or notes to keep them floating while you do other things.</li>
-        <li>Stuck? Tap <b>Ask AI</b>.</li>
+        <li><b>Group tab:</b> join your friends with a code, chat, share notes and start a challenge.</li>
+        <li>Stuck? Tap <b>Ask AI</b> (in Group, or on any topic).</li>
       </ol></div>
       <p class="muted small">You can see this guide again any time in <b>Me</b>.</p>
       <div class="sticky-foot row" style="flex-wrap:nowrap"><button class="btn ghost" id="back" aria-label="Back">${ico('back',20)}</button><button class="btn block" id="next">Start studying ${ico('arrow',20)}</button></div></div>`;
