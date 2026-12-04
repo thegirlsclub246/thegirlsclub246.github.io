@@ -261,7 +261,7 @@ const KEY = 'study-pocket-v1';
 const DEFAULT = { summaries:{}, review:{}, drafts:{}, myTopics:[], hidden:[], exams:null, last:null,
   settings:{ notify:false, times:['08:00','12:30','16:30','20:00'], skin:'', keepNotes:false }, sent:{}, a2hsHidden:false, days:[] };
 let S;
-try { S = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); S.settings = Object.assign({}, DEFAULT.settings, S.settings); }
+try { S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY) || '{}')); S.settings = Object.assign({}, DEFAULT.settings, S.settings); }
 catch (e) { S = JSON.parse(JSON.stringify(DEFAULT)); }
 function save(){ S.updatedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); syncToWorker(); if (typeof queuePush === 'function') queuePush(); }
 
@@ -1021,7 +1021,7 @@ const FB_CONFIG = { apiKey: 'AIzaSyD3vNFUSjJD_Y7SnmRr7zrYreJSJR-4Ll0', authDomai
 const FBV = '10.14.1';
 const Grp = { code: S.group?.code || null, name: S.group?.name || '', challenges: [], fb: null };
 async function fb(){
-  if (Grp.fb) return Grp.fb;
+  if (Grp.fb) { if (!Grp.fb.au.currentUser) await Grp.fb.auth.signInAnonymously(Grp.fb.au); Grp.fb.uid = Grp.fb.au.currentUser.uid; return Grp.fb; }
   if (!FB_CONFIG) throw new Error('not-configured');
   const base = new URL('lib/fb/', location.href).href;
   const [app, auth, fs] = await Promise.all([import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')]);
@@ -1362,7 +1362,7 @@ async function signOutAll(){
   try { await pushNow(); const { auth, au } = await fb(); Acc.unsub?.(); Acc.unsub = null; await auth.signOut(au); } catch (e) { console.warn(e); }
   const keep = { welcomed: true, a2hsHidden: S.a2hsHidden };
   S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), keep); localStorage.setItem(KEY, JSON.stringify(S));
-  Grp.fb = null; Grp.code = null; Grp.name = ''; Acc.user = null; Acc.topicHash = {};
+  Grp.code = null; Grp.name = ''; Acc.user = null; Acc.topicHash = {}; Acc.status = '';
   toast('Signed out. Your work is safe in your account.'); location.hash = '#welcome/1'; route();
 }
 function accountCard(where){
@@ -1578,7 +1578,7 @@ function viewMe(){
   document.querySelectorAll('[data-ed]').forEach(inp => inp.onchange = () => editExam(+inp.dataset.ed, 'date', inp.value));
   document.querySelectorAll('[data-skin]').forEach(b => b.onclick = () => { S.settings.skin = b.dataset.skin; applySkin(); save(); viewMe(); });
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download = 'study-pocket-backup-'+dayKey()+'.json'; a.click(); };
-  $('#imp').onchange = async e => { try { const x = JSON.parse(await e.target.files[0].text()); if (!x.summaries) throw 0; S = Object.assign({}, DEFAULT, x); save(); toast('Backup loaded'); route(); } catch (err) { toast('That file isn’t a Study Pocket backup'); } };
+  $('#imp').onchange = async e => { try { const x = JSON.parse(await e.target.files[0].text()); if (!x.summaries) throw 0; S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), x); save(); toast('Backup loaded'); route(); } catch (err) { toast('That file isn’t a Study Pocket backup'); } };
 }
 function editExam(i, k, v){ const list = exams(); list[i][k] = v; S.exams = list; save(); }
 function applySkin(){ document.documentElement.className = S.settings.skin || ''; }
