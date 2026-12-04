@@ -1,5 +1,5 @@
 // Study Pocket service worker: works offline, and shows fact reminders.
-const CACHE = 'sp-shell-v4';
+const CACHE = 'sp-shell-v6';
 const SHELL = ['./', 'index.html', 'notes.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
