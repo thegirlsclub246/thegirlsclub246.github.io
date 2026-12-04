@@ -240,6 +240,9 @@ body.guide .sticky-foot{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-
 @media (min-width:600px) and (max-width:899px){
   .tiles{grid-template-columns:repeat(4,1fr)}
 }
+/* Sample preview */
+.sample{position:relative;opacity:.45;pointer-events:none;user-select:none;-webkit-user-select:none;filter:grayscale(.3)}
+.sample-tag{position:absolute;top:-10px;right:12px;z-index:2;background:var(--ink);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
 /* Account card */
 .gbtn{background:#fff !important;color:var(--ink) !important;gap:10px}
 .acct details summary{cursor:pointer;list-style:none;font-weight:700}
@@ -256,7 +259,15 @@ body.guide .sticky-foot{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-
 <script>
 'use strict';
 /* ---------- Data and saved state ---------- */
-const D = window.STUDY_DATA;
+// Everyone starts with an empty app. The notes in notes.js are only a faded, non-clickable example
+// that shows until the person adds their own notes.
+const SAMPLE = window.STUDY_DATA;
+const COURSE_LIST = [
+  ['eng','English','#7A3E8E'], ['math','Maths','#3A5BA0'], ['bio','Biology','#0F7B6C'], ['chem','Chemistry','#B5651D'],
+  ['phys','Physics','#2563A8'], ['hist','Caribbean History','#C2553F'], ['geo','Geography','#3C6E2F'], ['soc','Social Studies','#8A5A00'],
+  ['span','Spanish','#D1495B'], ['fren','French','#4361EE'], ['pob','Principles of Business','#5E548E'], ['poa','Accounts','#386641'], ['it','Information Technology','#14213D']
+].map(([id, name, colour]) => ({ id, name, colour }));
+const D = { subjects: COURSE_LIST, topics: [], exams: [], facts: [] };
 const KEY = 'study-pocket-v1';
 const DEFAULT = { summaries:{}, review:{}, drafts:{}, myTopics:[], hidden:[], exams:null, last:null,
   settings:{ notify:false, times:['08:00','12:30','16:30','20:00'], skin:'', keepNotes:false }, sent:{}, a2hsHidden:false, days:[] };
@@ -270,10 +281,25 @@ const subj = id => subjects().find(s => s.id === id) || { id, name: id, colour: 
 let topicSource = null;
 // Courses: each person only sees notes, questions, games and facts for the courses they take.
 const inCourse = sid => !Array.isArray(S.courses) || S.courses.includes(sid);
-const myCourses = () => subjects().filter(s => inCourse(s.id));
+const myCourses = () => Array.isArray(S.courses) ? subjects().filter(s => S.courses.includes(s.id)) : subjects().filter(s => (S.myTopics||[]).some(t => t.subject === s.id));
 const topics = () => topicSource || D.topics.filter(t => !S.hidden.includes(t.id)).concat(S.myTopics).filter(t => inCourse(t.subject));
 const topic = id => topics().find(t => t.id === id);
-const exams = () => (S.exams || D.exams).filter(e => inCourse(e.subject)).slice().sort((a,b) => a.date.localeCompare(b.date));
+const exams = () => (S.exams || []).filter(e => e.date).filter(e => inCourse(e.subject)).slice().sort((a,b) => a.date.localeCompare(b.date));
+
+/* ---------- Sample preview (shown only until real notes exist; never saved, never clickable) ---------- */
+const hasNotes = () => topics().length > 0;
+const pickCourses = () => myCourses().length ? myCourses() : subjects();
+function startCard(intro, noButtons){
+  return `<div class="card tint stack" style="gap:10px"><h2>${intro || 'Add your notes to get started'}</h2>
+      <p class="muted small">Upload class notes, photos of your book or type them in. Everything in the app is built from your own notes.</p>
+      ${noButtons ? '' : `<div class="row"><a class="btn" href="#upload">${ico('upload',20)} Upload</a><a class="btn ghost" href="#add">${ico('plus',20)} Type notes</a></div>`}</div>`;
+}
+function samplePreview(intro, noButtons){
+  const subjOf = id => (SAMPLE.subjects || []).find(x => x.id === id) || { name: id, colour: '#56607A' };
+  return startCard(intro, noButtons) + `<div class="sample" aria-hidden="true"><span class="sample-tag">Example only</span>
+      <div class="card"><div class="list">${(SAMPLE.topics || []).map(t => { const s = subjOf(t.subject);
+        return `<div class="item"><span class="dot" style="background:${s.colour}"></span><div class="t"><b>${esc(t.title)}</b><small>${esc(s.name)} · ${(t.points||[]).length} key points</small></div><span class="tag new">Not started</span></div>`; }).join('')}</div></div></div>`;
+}
 
 /* ---------- Helpers ---------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -420,7 +446,9 @@ function viewToday(){
     ${!Array.isArray(S.courses) || !S.name ? `<a class="card tint row" href="#welcome/1" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${ico('spark',24)}<span style="flex:1"><b>Add your name and courses</b><br><span class="small muted">So you only get questions for the courses you take.</span></span>${ico('arrow',20)}</a>` : ''}
     <div><h1>${hello}${S.name ? ', '+esc(S.name) : ''}.</h1><p class="muted" style="margin-top:6px">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}${st?` · ${st} day streak`:''}</p></div>
     ${up.length ? `<div class="countdown">${up.map(e => { const d=daysUntil(e.date); const c=subj(e.subject).colour;
-      return `<div class="cd" style="box-shadow:4px 4px 0 ${c}"><div class="n">${d===0?'Today':d}</div><div class="l">${d===0?'':d===1?'day to go':'days to go'}</div><div class="small" style="margin-top:6px"><b>${esc(e.label)}</b><br><span class="muted">${fmtDate(e.date)}</span></div></div>`; }).join('')}</div>` : ''}
+      return `<div class="cd" style="box-shadow:4px 4px 0 ${c}"><div class="n">${d===0?'Today':d}</div><div class="l">${d===0?'':d===1?'day to go':'days to go'}</div><div class="small" style="margin-top:6px"><b>${esc(e.label || subj(e.subject).name)}</b><br><span class="muted">${fmtDate(e.date)}</span></div></div>`; }).join('')}</div>` : ''}
+    ${!up.length ? `<a class="card row" href="#me" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${ico('bell',24)}<span style="flex:1"><b>Add your exam dates</b><br><span class="small muted">See a countdown to each exam here</span></span>${ico('arrow',20)}</a>` : ''}
+    ${!nx ? samplePreview() : ''}
     ${nx ? `<a class="card tint" href="#read/${nx.id}" style="text-decoration:none;color:var(--ink)">
       <div class="eyebrow" style="color:var(--accent)">${due.length ? due.length+' to review today' : 'Up next'}</div>
       <h2 style="margin:6px 0 4px">${esc(nx.title)}</h2>
@@ -461,7 +489,7 @@ function viewNotes(){
     ${Object.keys(bySubj).length ? Object.entries(bySubj).map(([sid, units]) => { const s=subj(sid); return `<div class="card" style="box-shadow:5px 5px 0 ${s.colour}">
       <div class="row" style="margin-bottom:4px"><span class="dot" style="background:${s.colour}"></span><h2>${esc(s.name)}</h2></div>
       ${Object.entries(units).map(([u, ts]) => `<div class="eyebrow" style="margin-top:12px">${esc(u)}</div><div class="list">${ts.map(t => `<a class="item" href="#topic/${t.id}"><div class="t"><b>${esc(t.title)}</b><small>${(t.points||[]).length} key points</small></div>${statusTag(t.id)}</a>`).join('')}</div>`).join('')}
-    </div>`; }).join('') : `<div class="card flat"><p class="muted">No notes here yet.</p></div>`}
+    </div>`; }).join('') : hasNotes() ? `<div class="card flat"><p class="muted">No notes here yet.</p></div>` : samplePreview('Your notes will show here', true)}
   </div>`;
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { noteFilter=b.dataset.f; viewNotes(); });
 }
@@ -504,8 +532,8 @@ function viewStudyHome(){
     <div class="label">Read & summarise</div>
     <h1>Pick a topic</h1>
     <p class="muted">Read the notes, then hide them and write what you remember in your own words. The app checks your summary against the key points.</p>
-    ${due.length ? `<div class="card tint"><h2>Review today</h2><div class="list">${due.map(row).join('')}</div></div>`:''}
-    <div class="card"><div class="list">${rest.map(row).join('')}</div></div>
+    ${!hasNotes() ? samplePreview('Add notes to summarise') : `${due.length ? `<div class="card tint"><h2>Review today</h2><div class="list">${due.map(row).join('')}</div></div>`:''}
+    ${rest.length ? `<div class="card"><div class="list">${rest.map(row).join('')}</div></div>` : ''}`}
   </div>`;
   function row(t){ const s=subj(t.subject); return `<a class="item" href="#read/${t.id}"><span class="dot" style="background:${s.colour}"></span><div class="t"><b>${esc(t.title)}</b><small>${esc(s.name)}</small></div>${statusTag(t.id)}</a>`; }
 }
@@ -708,6 +736,8 @@ function viewPractice(){
     <div class="label">Practice</div>
     <h1>Practice test</h1>
     <p class="muted">Exam-style questions from your notes. Anything you get wrong goes back on your review list.</p>
+    ${hasNotes() ? '' : startCard('Add notes to unlock tests and games')}
+    <div class="${hasNotes() ? 'stack' : 'stack sample'}" ${hasNotes() ? '' : 'aria-hidden="true"'} style="gap:16px">${hasNotes() ? '' : '<span class="sample-tag">Example only</span>'}
     <div class="card stack">
       <div><b class="small">Subject</b><div class="chips" style="margin-top:8px"><button class="chip" data-f="all" aria-pressed="${testSubj==='all'}">Everything</button>${myCourses().map(s=>`<button class="chip" data-f="${s.id}" aria-pressed="${testSubj===s.id}">${esc(s.name)}</button>`).join('')}</div></div>
       <div><b class="small">Questions</b><div class="chips" style="margin-top:8px">${[5,10,20].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${testLen===n}">${n}</button>`).join('')}</div></div>
@@ -716,6 +746,7 @@ function viewPractice(){
     <h2 style="margin-top:6px">Games</h2>
     <div class="stack" style="gap:12px">${GAMES.map(([id,name,bg,icon,sub])=>`<a class="card tile" href="#game/${id}" style="flex-direction:row;align-items:center;box-shadow:5px 5px 0 ${bg}"><span class="icon-tile" style="background:${bg}">${ico(icon,28,'#fff')}</span><span style="flex:1"><b style="display:block;color:var(--ink)">${name}</b><span>${sub}</span></span>${best(id)?`<span class="tag">Best ${id==='match'?best(id)+'s':best(id)}</span>`:''}</a>`).join('')}</div>
     <a class="card tile" href="#cards" style="flex-direction:row;align-items:center"><span class="icon-tile" style="background:var(--coral)">${ico('cards',28,'#fff')}</span><span style="flex:1"><b style="display:block;color:var(--ink)">Study cards</b><span>Quick fill-the-gap cards. Pop them out to float over other apps.</span></span></a>
+    </div>
     ${hist.length ? `<div class="card flat"><h2>Recent scores</h2><div class="list">${hist.map(t=>`<div class="item"><div class="t"><b>${esc(t.label)}</b><small>${fmtDate(t.date)}</small></div><span class="tag ${t.score/t.total>=.7?'done':'due'}">${t.score} / ${t.total}</span></div>`).join('')}</div></div>` : ''}
   </div>`;
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { testSubj=b.dataset.f; viewPractice(); });
@@ -964,7 +995,7 @@ function viewUpload(){
     <h1>Upload documents</h1>
     <p class="muted">PDFs, Word, PowerPoint, photos of notes or text files. Each one becomes a topic you can read, summarise and be tested on.</p>
     <div class="card stack">
-      <div class="field"><label for="us">Subject</label><select id="us">${myCourses().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="__new">+ New subject…</option></select></div>
+      <div class="field"><label for="us">Subject</label><select id="us">${pickCourses().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="__new">+ New subject…</option></select></div>
       <div class="field" id="newSubj" hidden><label for="uns">New subject name</label><input id="uns" placeholder="e.g. Chemistry"></div>
       <label class="btn block" id="camBtn">${ico('camera',22)}Take a photo of notes<input type="file" id="ucam" accept="image/*" capture="environment" hidden></label>
       <label class="drop" id="drop">${ico('upload',36)}<b>Choose files</b><span class="muted small">or drag them here · PDF, Word, PowerPoint, photos, text</span>
@@ -1038,7 +1069,9 @@ const myName = () => S.group?.me || '';
 function gpath(...p){ const { fs, db } = Grp.fb; return p.length % 2 ? fs.collection(db, 'groups', Grp.code, ...p) : fs.doc(db, 'groups', Grp.code, ...p); }
 function newCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c=''; const r = crypto.getRandomValues(new Uint8Array(8)); for (const x of r) c += A[x % A.length]; return c; }
 // Challenges use the notes built into the app, so every friend gets exactly the same questions.
-function challengeTopics(ch){ return D.topics.filter(t => !ch || !ch.subject || t.subject === ch.subject); }
+// A challenge carries a copy of the starter's notes for that course, so every friend gets exactly the same questions.
+function challengeTopics(ch){ return (ch.topics || []).map(t => Object.assign({ body: '' }, t)); }
+function challengeSnapshot(cc){ return topics().filter(t => t.subject === cc).slice(0, 40).map(t => ({ id: t.id, subject: t.subject, title: t.title, points: (t.points || []).slice(0, 30), questions: (t.questions || []).slice(0, 20) })); }
 async function postScore({ game, score, label, challenge }){
   if (!Grp.code) return;
   try { const { fs, uid } = await fb(); await fs.addDoc(gpath('scores'), { uid, name: myName(), game, score, label: String(label).slice(0,80), challenge: challenge || null, at: fs.serverTimestamp() }); } catch (e) { console.warn(e); }
@@ -1142,7 +1175,7 @@ async function viewGroup(arg){
   if (groupTab === 'play') {
     const q = await fs.getDocs(fs.query(gpath('challenges'), fs.orderBy('at','desc'), fs.limit(15)));
     Grp.challenges = q.docs.map(d => ({ id:d.id, ...d.data() })).filter(c => !c.subject || inCourse(c.subject));
-    const chCourses = D.subjects.filter(x => inCourse(x.id));
+    const chCourses = myCourses().filter(x => topics().some(t => t.subject === x.id));
     body.innerHTML = `<div class="stack">
       <div class="card stack"><h2>Challenge the group</h2><p class="muted small">Pick a course. Only friends who take it will see the challenge, and everyone gets the same questions.</p>
         <div class="chips">${chCourses.map((x,k)=>`<button class="chip" data-cc="${x.id}" aria-pressed="${k===0}">${esc(x.name)}</button>`).join('')}</div>
@@ -1152,8 +1185,9 @@ async function viewGroup(arg){
     </div>`;
     body.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => body.querySelectorAll('[data-cc]').forEach(x => x.setAttribute('aria-pressed', x === b)));
     body.querySelectorAll('[data-new]').forEach(b => b.onclick = async () => {
-      const cc = document.querySelector('[data-cc][aria-pressed="true"]')?.dataset.cc; if (!cc) return toast('Pick a course first');
-      const ref = await fs.addDoc(gpath('challenges'), { uid, byName: myName(), subject: cc, subjectName: subj(cc).name, game: b.dataset.new, seed: (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) + 1, at: fs.serverTimestamp() });
+      const cc = document.querySelector('[data-cc][aria-pressed="true"]')?.dataset.cc; if (!cc) return toast('Add notes for a course first');
+      const snap = challengeSnapshot(cc); if (snap.reduce((n, t) => n + t.points.length, 0) < 5) return toast('Add a few more key points to this course first');
+      const ref = await fs.addDoc(gpath('challenges'), { uid, byName: myName(), subject: cc, subjectName: subj(cc).name, game: b.dataset.new, topics: snap, seed: (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) + 1, at: fs.serverTimestamp() });
       await fs.addDoc(gpath('messages'), { uid, name: myName(), text: `🏆 I started a ${subj(cc).name} ${GAMES.find(x=>x[0]===b.dataset.new)[1]} challenge. Open Challenges to play!`, at: fs.serverTimestamp() }).catch(()=>{});
       const d = await fs.getDoc(ref); Grp.challenges.unshift({ id: ref.id, ...d.data() }); location.hash = `#game/${b.dataset.new}/${ref.id}`; });
   }
@@ -1502,7 +1536,7 @@ function viewWelcome(arg){
   };
   render();
 }
-function toggleCourse(id){ if (!Array.isArray(S.courses)) S.courses = subjects().map(x => x.id); const i = S.courses.indexOf(id); if (i >= 0) S.courses.splice(i,1); else S.courses.push(id); save(); }
+function toggleCourse(id){ if (!Array.isArray(S.courses)) S.courses = []; const i = S.courses.indexOf(id); if (i >= 0) S.courses.splice(i,1); else S.courses.push(id); save(); }
 const courseTiles = () => `<div class="courses">${subjects().map(x => { const on = Array.isArray(S.courses) && S.courses.includes(x.id);
   return `<button class="course ${on?'on':''}" data-course="${x.id}" aria-pressed="${on}" style="--c:${x.colour}"><span class="tick">${on?'✓':''}</span>${esc(x.name)}</button>`; }).join('')}</div>`;
 const feat = (icon, bg, title, sub) => `<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px"><span class="icon-tile" style="background:${bg};width:46px;height:46px">${ico(icon,24,'#fff')}</span><div><b>${title}</b><p class="muted small">${sub}</p></div></div>`;
@@ -1557,7 +1591,8 @@ function viewMe(){
     </div>
     <div class="card"><div class="field"><label for="mname">Your first name</label><input id="mname" maxlength="24" value="${esc(S.name||'')}" placeholder="Type your first name"></div></div>
     <div class="card"><h2>My courses</h2><p class="muted small" style="margin-top:4px">You only get notes, questions, games and facts for the courses you tick.</p><div style="margin-top:12px">${courseTiles()}</div></div>
-    <div class="card"><h2>Exams</h2><div class="stack" style="gap:10px;margin-top:12px" id="exams">${exams().map((e,i)=>`<div class="row" style="gap:8px"><span class="dot" style="background:${subj(e.subject).colour}"></span><input class="grow" style="flex:1;min-width:140px;border:2px solid var(--ink);border-radius:12px;padding:10px" value="${esc(e.label)}" data-el="${i}"><input type="date" value="${e.date}" data-ed="${i}" style="border:2px solid var(--ink);border-radius:12px;padding:9px"></div>`).join('')}</div></div>
+    <div class="card"><h2>Exams</h2><p class="muted small" style="margin-top:4px">Add each exam to see a countdown on Today.</p><div class="stack" style="gap:10px;margin-top:12px" id="exams">${(S.exams||[]).map((e,i)=>`<div class="row" style="gap:8px"><select data-es="${i}" style="border:2px solid var(--ink);border-radius:12px;padding:9px;max-width:150px">${pickCourses().map(c=>`<option value="${c.id}" ${c.id===e.subject?'selected':''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" style="flex:1;min-width:120px;border:2px solid var(--ink);border-radius:12px;padding:10px" value="${esc(e.label)}" data-el="${i}" placeholder="e.g. Paper 1"><input type="date" value="${e.date}" data-ed="${i}" style="border:2px solid var(--ink);border-radius:12px;padding:9px"><button class="link" data-ex="${i}" aria-label="Remove exam">×</button></div>`).join('')}</div>
+      <button class="chip" id="addExam" style="margin-top:12px">+ Add exam</button></div>
     <div class="card"><h2>Look</h2><div class="skins" style="margin-top:12px">${SKINS.map(([c,n,col])=>`<button data-skin="${c}" aria-pressed="${S.settings.skin===c}"><i style="background:${col}"></i>${n}</button>`).join('')}</div></div>
     <div class="card"><h2>Backup file</h2><p class="muted small" style="margin-top:6px">${S.acct?.uid ? 'Your work already syncs to your account. You can also keep a backup file.' : 'Not signing in? Save a backup file here, then load it on your other device.'}</p>
       <div class="row" style="margin-top:12px"><button class="btn ghost small" id="exp">Save backup</button><label class="btn ghost small">Load backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
@@ -1575,12 +1610,15 @@ function viewMe(){
   document.querySelectorAll('[data-course]').forEach(b => b.onclick = () => { toggleCourse(b.dataset.course); if (!S.courses.length) { toggleCourse(b.dataset.course); return toast('Keep at least one course'); } viewMe(); });
   $('#test').onclick = async () => { if (await enableNotify()) { S.settings.notify = true; save(); notifyFact(factFor(new Date(), Date.now()%50)); $('#notify').checked = true; } };
   document.querySelectorAll('[data-el]').forEach(inp => inp.onchange = () => editExam(+inp.dataset.el, 'label', inp.value));
+  document.querySelectorAll('[data-es]').forEach(inp => inp.onchange = () => editExam(+inp.dataset.es, 'subject', inp.value));
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { S.exams.splice(+b.dataset.ex, 1); save(); viewMe(); });
+  $('#addExam').onclick = () => { const d = new Date(Date.now() + 30*864e5); S.exams = (S.exams||[]).concat([{ subject: pickCourses()[0]?.id || '', label: '', date: dayKey(d) }]); save(); viewMe(); };
   document.querySelectorAll('[data-ed]').forEach(inp => inp.onchange = () => editExam(+inp.dataset.ed, 'date', inp.value));
   document.querySelectorAll('[data-skin]').forEach(b => b.onclick = () => { S.settings.skin = b.dataset.skin; applySkin(); save(); viewMe(); });
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download = 'study-pocket-backup-'+dayKey()+'.json'; a.click(); };
   $('#imp').onchange = async e => { try { const x = JSON.parse(await e.target.files[0].text()); if (!x.summaries) throw 0; S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), x); save(); toast('Backup loaded'); route(); } catch (err) { toast('That file isn’t a Study Pocket backup'); } };
 }
-function editExam(i, k, v){ const list = exams(); list[i][k] = v; S.exams = list; save(); }
+function editExam(i, k, v){ S.exams = S.exams || []; if (S.exams[i]) { S.exams[i][k] = v; save(); } }
 function applySkin(){ document.documentElement.className = S.settings.skin || ''; }
 
 /* ---------- Add / edit notes ---------- */
@@ -1590,7 +1628,7 @@ function viewEdit(id){
   $('#app').innerHTML = `<div class="stack">
     <h1>${t?'Edit notes':'Add class notes'}</h1>
     <div class="card stack">
-      <div class="field"><label for="fs">Subject</label><select id="fs">${myCourses().map(s=>`<option value="${s.id}" ${t&&t.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}<option value="__new">+ New subject…</option></select></div>
+      <div class="field"><label for="fs">Subject</label><select id="fs">${pickCourses().map(s=>`<option value="${s.id}" ${t&&t.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}<option value="__new">+ New subject…</option></select></div>
       <div class="field" id="newSubj" hidden><label for="fns">New subject name</label><input id="fns" placeholder="e.g. Chemistry"></div>
       <div class="field"><label for="fu">Unit or chapter (optional)</label><input id="fu" value="${esc(t?.unit||'')}" placeholder="e.g. Plants"></div>
       <div class="field"><label for="ft">Topic</label><input id="ft" value="${esc(t?.title||'')}" placeholder="e.g. Photosynthesis"></div>
@@ -1630,7 +1668,8 @@ async function enableNotify(){
   return true;
 }
 function notifyFact(f){
-  if (!f || !swReg) return;
+  if (!f) { if (document.visibilityState === 'visible') toast('Add notes first. Facts come from your key points.'); return; }
+  if (!swReg) return;
   swReg.showNotification(f.subject ? subj(f.subject).name + ' fact' : 'Study Pocket', { body: f.text, icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:'fact', data:{ topic:f.topic } });
 }
 function tick(){
