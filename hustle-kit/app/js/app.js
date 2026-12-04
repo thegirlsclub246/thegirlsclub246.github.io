@@ -131,7 +131,7 @@ function onboarding(session){
     if(slug.length<3){showErr("Make the booking link name at least 3 letters or numbers.");return}
     $("obBtn").disabled=true;$("obBtn").textContent="Setting up…";
     const settings={...DEFAULT_SETTINGS,type,name,whatsapp:$("obWa").value.trim()};
-    const row={owner_id:session.user.id,slug,profile:{settings,services:TYPES[type].services.map(s=>({...s})),specials:[]},data:{items:[],clients:[],queue:[]}};
+    const row={owner_id:session.user.id,slug,profile:{settings,services:[],specials:[]},data:{items:[],clients:[],queue:[]}};
     const {data,error}=await sb.from("businesses").insert(row).select().single();
     $("obBtn").disabled=false;$("obBtn").textContent="Create my book";
     if(error){showErr(error.code==="23505"?"That booking link name is already taken. Try another one.":"Couldn't create your book: "+error.message);return}

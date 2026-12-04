@@ -139,6 +139,10 @@ nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent
 .notif{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .notif .ap{flex:none;width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--display);font-weight:700}
 @media (prefers-reduced-motion: no-preference){.toast{animation:up .25s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}}
+
+/* Example-only preview: never saved, not clickable */
+.sample{position:relative;opacity:.45;pointer-events:none;user-select:none;-webkit-user-select:none;filter:grayscale(.3);margin-top:14px}
+.sample-tag{position:absolute;top:-10px;right:12px;z-index:2;background:var(--ink);color:var(--surface);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
 </style>
 
 <div class="app" id="app"></div>
@@ -206,7 +210,7 @@ const weekNum=Math.floor((dayNum+3)/7);
 const monday=(()=>{const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d})();
 const weekDates=[...Array(7)].map((_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return iso(d)});
 
-function seed(){
+function exampleData(){
   const I=(list,text,o={})=>Object.assign({id:uid(),list,text,done:false,top:false,ex:true},o);
   return {
     v:2,wins:3,nudgeOffset:0,
@@ -241,7 +245,11 @@ function seed(){
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==2)S=seed();
+const EX=exampleData();
+function blank(){return {v:2,wins:0,nudgeOffset:0,money:[],spent:[],conns:{claude:false,calendar:false,email:false,site:false,bank:false,chat:false},items:[],habit:{week:weekNum,hits:[]},moods:[],plans:[],planCur:null,view:'today',list:'tasks',focusEnd:0}}
+if(!S||S.v!==2)S=blank();
+else ['items','money','spent','moods','plans'].forEach(k=>{S[k]=(S[k]||[]).filter(x=>!x.ex)});
+const sample=h=>`<div class="sample" aria-hidden="true" inert><span class="sample-tag">Example only</span>${h}</div>`;
 if(S.habit.week!==weekNum)S.habit={week:weekNum,hits:[]};
 function remindCard(nd){
   const sup='Notification' in window&&'serviceWorker' in navigator;
@@ -299,7 +307,7 @@ function itemRow(i,showList){
   const move=i.list==='inbox'?`<select aria-label="Move to list" data-move="${i.id}" class="small"><option value="">Move to…</option>${LISTS.filter(l=>l.id!=='inbox').map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>`:'';
   return `<li class="${i.done?'done':''}">
     <button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark not done':'Mark done'}: ${esc(i.text)}">${CHECK}</button>
-    <span class="txt">${i.ex?'<span class="tag ex">Example</span>':''}${esc(i.text)}${bits.length?`<span class="meta">${bits.join(' · ')}</span>`:''}</span>
+    <span class="txt">${esc(i.text)}${bits.length?`<span class="meta">${bits.join(' · ')}</span>`:''}</span>
     ${move}
     ${i.list!=='inbox'?`<button class="icon ${i.top?'on':''}" data-star="${i.id}" aria-label="${i.top?'Remove from':'Add to'} today's top 3" title="Top 3 for today">${svg(STAR,20).replace('fill="none"',i.top?'fill="currentColor"':'fill="none"')}</button>`:''}
     <button class="icon" data-del="${i.id}" aria-label="Delete ${esc(i.text)}">${svg(X,18)}</button>
@@ -316,14 +324,13 @@ function viewToday(){
   return `
   <header class="top"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>${hi}</h1></div>
     <div class="hdr-r"><button class="icon" data-act="skins" aria-label="Choose your look" title="Choose your look" style="border:1px solid var(--line);background:var(--surface);color:var(--ink)">${svg('<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2z"/>',18)}</button><div class="wins" title="Things you've finished">${svg(STAR,16).replace('fill="none"','fill="currentColor"')}<b>${S.wins}</b> wins</div></div></header>
-  ${hasEx()?`<div class="banner"><span>Example items are filled in so you can see how it works.</span><button class="btn" data-act="clear-ex">Clear examples</button></div>`:''}
   <section class="card nudge" aria-label="Today's nudge"><div class="row spread"><span class="eyebrow">Today’s ${nd.t.toLowerCase()}</span><button class="btn small" data-act="next-nudge">Another one</button></div><p>${esc(nd.x)}</p></section>
   <section class="card"><div class="row spread"><h2>Your top 3</h2><span class="muted small">${top.filter(t=>t.done).length} of ${top.length} done</span></div>
-    ${top.length?`<ul class="items">${top.map(i=>itemRow(i,true)).join('')}</ul>`:`<p class="empty">Nothing picked yet. Tap the star on any item in Lists to add it here. Three is the most, on purpose.</p>`}
+    ${top.length?`<ul class="items">${top.map(i=>itemRow(i,true)).join('')}</ul>`:`<p class="empty">Nothing picked yet. Tap the star on any item in Lists to add it here. Three is the most, on purpose.</p>${S.items.length?'':sample(`<ul class="items">${EX.items.filter(i=>i.top).map(i=>itemRow(i,true)).join('')}</ul>`)}`}
     ${top.length&&top.every(t=>t.done)?`<button class="btn" data-act="clear-top">All done. Clear for tomorrow</button>`:''}
   </section>
   <section class="card"><h2>Coming up this week</h2>
-    ${soon.length?`<ul class="items">${soon.map(i=>i.bill?billRow(i):itemRow(i,true)).join('')}</ul>`:'<p class="empty">Nothing due in the next 7 days.</p>'}</section>
+    ${soon.length?`<ul class="items">${soon.map(i=>i.bill?billRow(i):itemRow(i,true)).join('')}</ul>`:`<p class="empty">Nothing due in the next 7 days.</p>${S.items.length||S.money.length?'':sample(`<ul class="items">${EX.items.filter(i=>i.date&&i.date<=addDays(7)).map(i=>itemRow(i,true)).join('')}</ul>`)}`}</section>
   <section class="card"><div><div class="eyebrow">Task of the week</div><h2 style="margin-top:4px">${esc(habit)}</h2></div>
     <div class="dots">${weekDates.map((d,k)=>`<button class="dot ${S.habit.hits.includes(d)?'hit':''} ${d===today?'today':''}" data-habit="${d}" ${d>today?'disabled':''} aria-label="${'MTWTFSS'[k]} ${S.habit.hits.includes(d)?'done':'not done'}">${'MTWTFSS'[k]}</button>`).join('')}</div>
     <p class="muted small" style="margin:0">${S.habit.hits.length} of 7 days. Any day counts, missed days don’t.</p></section>
@@ -344,7 +351,7 @@ function viewLists(){
     ${L.id==='site'?`<div class="banner"><span>Prototype: these come from a pretend shop and blog. The real app connects to WordPress or Shopify.</span></div>`:''}
     <form class="add" id="addForm"><input type="text" id="addText" placeholder="Add to ${esc(L.name.toLowerCase())}" aria-label="New item" required>
       ${L.date?`<input type="date" id="addDate" aria-label="${L.date}">`:''}<button class="btn primary" type="submit">Add</button></form>
-    ${open.length?`<ul class="items">${open.map(i=>itemRow(i)).join('')}</ul>`:'<p class="empty">All clear here.</p>'}
+    ${open.length?`<ul class="items">${open.map(i=>itemRow(i)).join('')}</ul>`:items.length?'<p class="empty">All clear here.</p>':`<p class="empty">Nothing here yet. Add your first one above.</p>${EX.items.some(i=>i.list===L.id)?sample(`<ul class="items">${EX.items.filter(i=>i.list===L.id&&!i.done).map(i=>itemRow(i)).join('')}</ul>`):''}`}
     ${staples.length?`<div><div class="eyebrow" style="margin-bottom:8px">Bought before, tap to add back</div><div class="chips">${staples.map(i=>`<button class="chip" data-tick="${i.id}">+ ${esc(i.text)}</button>`).join('')}</div></div>`:''}
     ${done.length&&L.id!=='groceries'?`<details><summary class="muted small">Done (${done.length})</summary><ul class="items">${done.map(i=>itemRow(i)).join('')}</ul></details>`:''}
   </section>
@@ -362,7 +369,7 @@ function viewPlan(){
   const p=S.plans.find(x=>x.id===S.planCur)||S.plans[0];
   let cur='';
   if(p){const doneAll=p.cur>=p.steps.length;const pct=Math.round(Math.min(p.cur,p.steps.length)/p.steps.length*100);
-    cur=`<section class="card">${p.ex?'<span><span class="tag ex">Example</span></span>':''}<div class="row spread"><h2>${esc(p.goal)}</h2><span class="muted small">${Math.min(p.cur,p.steps.length)}/${p.steps.length}</span></div>
+    cur=`<section class="card"><div class="row spread"><h2>${esc(p.goal)}</h2><span class="muted small">${Math.min(p.cur,p.steps.length)}/${p.steps.length}</span></div>
       <div class="progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
       ${doneAll?`<p class="step-big">All steps done. That plan is finished!</p>`:`<div><div class="eyebrow">Just this one step</div><p class="step-big" style="margin:6px 0 0">${esc(p.steps[p.cur])}</p></div>
       <div class="row" style="flex-wrap:wrap"><button class="btn primary" data-act="step-done">Done, next step</button><button class="btn" data-act="step-today">Add to top 3</button></div>`}
@@ -372,7 +379,7 @@ function viewPlan(){
   <section class="card"><h2>What’s the big thing?</h2>
     <form class="add" id="planForm"><input type="text" id="planText" placeholder="e.g. Plan the birthday party, then send invites" aria-label="Big goal" required><button class="btn primary" type="submit">Break it down</button></form>
     <p class="muted small" style="margin:0">You’ll only see the next step. The rest waits quietly. (In the full app, AI writes steps for your exact plan.)</p></section>
-  ${cur}
+  ${cur||(S.plans.length?'':sample(`<section class="card"><div class="row spread"><h2>${esc(EX.plans[0].goal)}</h2><span class="muted small">2/${EX.plans[0].steps.length}</span></div><div class="progress"><i style="width:${Math.round(2/EX.plans[0].steps.length*100)}%"></i></div><div><div class="eyebrow">Just this one step</div><p class="step-big" style="margin:6px 0 0">${esc(EX.plans[0].steps[2])}</p></div></section>`))}
   ${S.plans.length>1?`<section class="card"><h2>Your plans</h2><div class="chips" style="flex-wrap:wrap">${S.plans.map(x=>`<button class="chip" aria-pressed="${p&&x.id===p.id}" data-plan="${x.id}">${esc(x.goal)}</button>`).join('')}</div></section>`:''}`;
 }
 
@@ -393,7 +400,7 @@ function viewFeel(){
     <textarea id="feelNote" aria-label="What's on your mind" placeholder="What’s on your mind? (optional)"></textarea>
     <button class="btn primary" data-act="save-mood" ${m===null?'disabled':''}>Save check-in</button></section>
   <section class="card"><h2>Your last ${last.length} check-ins</h2>
-    ${last.length?`<div class="bars" aria-label="Mood by day">${last.map(x=>`<div title="${MOODS[x.mood].n}, ${x.energy} energy"><span style="height:${(x.mood+1)*18}%;background:var(${MOODS[x.mood].c})"></span><small>${new Date(x.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'})}</small></div>`).join('')}</div>`:'<p class="empty">Your first check-in will show here.</p>'}
+    ${last.length?`<div class="bars" aria-label="Mood by day">${last.map(x=>`<div title="${MOODS[x.mood].n}, ${x.energy} energy"><span style="height:${(x.mood+1)*18}%;background:var(${MOODS[x.mood].c})"></span><small>${new Date(x.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'})}</small></div>`).join('')}</div>`:`<p class="empty">Your first check-in will show here.</p>${sample(`<div class="bars">${EX.moods.map(x=>`<div><span style="height:${(x.mood+1)*18}%;background:var(${MOODS[x.mood].c})"></span><small>${new Date(x.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'})}</small></div>`).join('')}</div>`)}`}
     ${pattern?`<p class="pattern small"><b>Pattern spotted.</b> ${pattern}</p>`:''}</section>
   <section class="card"><h2>Why am I like this?</h2>
     <details><summary><b>Time blindness</b></summary><p class="small muted">ADHD brains often feel only “now” and “not now”. Timers and visible clocks make time real again.</p></details>
@@ -405,7 +412,7 @@ function viewFeel(){
 const FREQ={weekly:52/12,biweekly:26/12,monthly:1,yearly:1/12};
 const money=n=>'BBD $'+n.toLocaleString(undefined,{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 function nextDate(d,f){const x=new Date(d+'T12:00');if(f==='weekly')x.setDate(x.getDate()+7);else if(f==='biweekly')x.setDate(x.getDate()+14);else if(f==='yearly')x.setFullYear(x.getFullYear()+1);else x.setMonth(x.getMonth()+1);return iso(x)}
-function billRow(m){return `<li><span class="tick" style="border-color:var(--pop)" aria-hidden="true"></span><span class="txt">${m.ex?'<span class="tag ex">Example</span>':''}${esc(m.text||m.name)}<span class="meta">Bill \u00b7 ${fmtDate(m.date||m.next)}</span></span><span class="amt">${money(m.amount)}</span><button class="btn small" data-act="paid" data-id="${m.id}">Paid</button></li>`}
+function billRow(m){return `<li><span class="tick" style="border-color:var(--pop)" aria-hidden="true"></span><span class="txt">${esc(m.text||m.name)}<span class="meta">Bill \u00b7 ${fmtDate(m.date||m.next)}</span></span><span class="amt">${money(m.amount)}</span><button class="btn small" data-act="paid" data-id="${m.id}">Paid</button></li>`}
 function viewMoney(){
   const mo=k=>S.money.filter(m=>m.kind===k).reduce((s,m)=>s+m.amount*FREQ[m.freq],0);
   const inc=mo('income'),out=mo('expense'),left=inc-out;
@@ -413,7 +420,7 @@ function viewMoney(){
   const ins=S.money.filter(m=>m.kind==='income').sort((a,b)=>a.next<b.next?-1:1);
   const spent=S.spent.slice().sort((a,b)=>a.date<b.date?1:-1);
   const fl={weekly:'every week',biweekly:'every 2 weeks',monthly:'every month',yearly:'every year'};
-  const row=(m,isIn)=>`<li><span class="txt">${m.ex?'<span class="tag ex">Example</span>':''}${esc(m.name)}<span class="meta">${fl[m.freq]} \u00b7 next ${fmtDate(m.next)}${m.cat?' \u00b7 '+esc(m.cat):''}</span></span><span class="amt ${isIn?'in':''}">${isIn?'+':''}${money(m.amount)}</span>${isIn?'':`<button class="btn small" data-act="paid" data-id="${m.id}">Paid</button>`}<button class="icon" data-act="mdel" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${svg(X,18)}</button></li>`;
+  const row=(m,isIn)=>`<li><span class="txt">${esc(m.name)}<span class="meta">${fl[m.freq]} \u00b7 next ${fmtDate(m.next)}${m.cat?' \u00b7 '+esc(m.cat):''}</span></span><span class="amt ${isIn?'in':''}">${isIn?'+':''}${money(m.amount)}</span>${isIn?'':`<button class="btn small" data-act="paid" data-id="${m.id}">Paid</button>`}<button class="icon" data-act="mdel" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${svg(X,18)}</button></li>`;
   return `<header><div class="eyebrow">Bills, pay and spending</div><h1>Money</h1></header>
   <section class="card"><h2>A normal month</h2>
     <div class="sum"><div><span class="small muted">Coming in</span><b>${money(Math.round(inc))}</b></div><div><span class="small muted">Going out</span><b>${money(Math.round(out))}</b></div><div><span class="small muted">Left over</span><b style="color:${left>=0?'var(--accent)':'var(--warn)'}">${money(Math.round(left))}</b></div></div>
@@ -426,9 +433,9 @@ function viewMoney(){
       <select id="mFreq" aria-label="How often"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="yearly">Yearly</option><option value="once">Just once</option></select>
       <input type="date" id="mDate" aria-label="Next date">
       <button class="btn primary" type="submit">Add</button></form></section>
-  <section class="card"><h2>Recurring bills</h2>${bills.length?`<ul class="items">${bills.map(m=>row(m,false)).join('')}</ul>`:'<p class="empty">No bills yet.</p>'}</section>
-  <section class="card"><h2>Income</h2>${ins.length?`<ul class="items">${ins.map(m=>row(m,true)).join('')}</ul>`:'<p class="empty">No income added yet.</p>'}</section>
-  <section class="card"><h2>One-off spending</h2>${spent.length?`<ul class="items">${spent.map(m=>`<li><span class="txt">${m.ex?'<span class="tag ex">Example</span>':''}${esc(m.name)}<span class="meta">${fmtDate(m.date)}</span></span><span class="amt">${money(m.amount)}</span><button class="icon" data-act="mdel" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${svg(X,18)}</button></li>`).join('')}</ul>`:'<p class="empty">Nothing logged.</p>'}
+  <section class="card"><h2>Recurring bills</h2>${bills.length?`<ul class="items">${bills.map(m=>row(m,false)).join('')}</ul>`:`<p class="empty">No bills yet.</p>${sample(`<ul class="items">${EX.money.filter(m=>m.kind==='expense').slice(0,3).map(m=>row(m,false)).join('')}</ul>`)}`}</section>
+  <section class="card"><h2>Income</h2>${ins.length?`<ul class="items">${ins.map(m=>row(m,true)).join('')}</ul>`:`<p class="empty">No income added yet.</p>${sample(`<ul class="items">${EX.money.filter(m=>m.kind==='income').map(m=>row(m,true)).join('')}</ul>`)}`}</section>
+  <section class="card"><h2>One-off spending</h2>${spent.length?`<ul class="items">${spent.map(m=>`<li><span class="txt">${esc(m.name)}<span class="meta">${fmtDate(m.date)}</span></span><span class="amt">${money(m.amount)}</span><button class="icon" data-act="mdel" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${svg(X,18)}</button></li>`).join('')}</ul>`:`<p class="empty">Nothing logged.</p>${sample(`<ul class="items">${EX.spent.map(m=>`<li><span class="txt">${esc(m.name)}<span class="meta">${fmtDate(m.date)}</span></span><span class="amt">${money(m.amount)}</span></li>`).join('')}</ul>`)}`}
     <p class="muted small" style="margin:0">With your bank connected, spending fills in by itself.</p></section>`;
 }
 const CONNS=[
