@@ -6,6 +6,11 @@ service cloud.firestore {
     function member(code) { return signedIn() && exists(/databases/$(database)/documents/groups/$(code)/members/$(request.auth.uid)); }
     function mine() { return request.resource.data.uid == request.auth.uid; }
 
+    // Each signed-in account (Google or email) keeps its own synced work. Only that person can read or write it.
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
     match /groups/{code} {
       allow get: if signedIn();
       allow list: if false;

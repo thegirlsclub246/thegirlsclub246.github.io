@@ -240,6 +240,10 @@ body.guide .sticky-foot{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-
 @media (min-width:600px) and (max-width:899px){
   .tiles{grid-template-columns:repeat(4,1fr)}
 }
+/* Account card */
+.gbtn{background:#fff !important;color:var(--ink) !important;gap:10px}
+.acct details summary{cursor:pointer;list-style:none;font-weight:700}
+.acct details summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -259,7 +263,7 @@ const DEFAULT = { summaries:{}, review:{}, drafts:{}, myTopics:[], hidden:[], ex
 let S;
 try { S = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); S.settings = Object.assign({}, DEFAULT.settings, S.settings); }
 catch (e) { S = JSON.parse(JSON.stringify(DEFAULT)); }
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); syncToWorker(); }
+function save(){ S.updatedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); syncToWorker(); if (typeof queuePush === 'function') queuePush(); }
 
 const subjects = () => D.subjects.concat(S.mySubjects || []);
 const subj = id => subjects().find(s => s.id === id) || { id, name: id, colour: '#56607A' };
@@ -295,6 +299,8 @@ function md(src){
   return out;
 }
 const I = {
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   notes:'<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h8M8 19h5"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
@@ -415,12 +421,12 @@ function viewToday(){
     <div><h1>${hello}${S.name ? ', '+esc(S.name) : ''}.</h1><p class="muted" style="margin-top:6px">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}${st?` · ${st} day streak`:''}</p></div>
     ${up.length ? `<div class="countdown">${up.map(e => { const d=daysUntil(e.date); const c=subj(e.subject).colour;
       return `<div class="cd" style="box-shadow:4px 4px 0 ${c}"><div class="n">${d===0?'Today':d}</div><div class="l">${d===0?'':d===1?'day to go':'days to go'}</div><div class="small" style="margin-top:6px"><b>${esc(e.label)}</b><br><span class="muted">${fmtDate(e.date)}</span></div></div>`; }).join('')}</div>` : ''}
-    <a class="card tint" href="#read/${nx.id}" style="text-decoration:none;color:var(--ink)">
+    ${nx ? `<a class="card tint" href="#read/${nx.id}" style="text-decoration:none;color:var(--ink)">
       <div class="eyebrow" style="color:var(--accent)">${due.length ? due.length+' to review today' : 'Up next'}</div>
       <h2 style="margin:6px 0 4px">${esc(nx.title)}</h2>
       <p class="muted small">${esc(subj(nx.subject).name)} · Read it, then write your own summary.</p>
       <span class="btn" style="margin-top:14px">Start ${ico('arrow',20)}</span>
-    </a>
+    </a>` : ''}
     ${f ? `<div class="card"><div class="row between"><span class="eyebrow">${ico('spark',16)} Little fact</span>${f.subject?`<span class="tag">${esc(subj(f.subject).name)}</span>`:''}</div>
       <p class="fact" id="fact" style="margin-top:10px">${esc(f.text)}</p>
       <button class="link" id="anotherFact" style="margin-top:8px">Another one</button></div>` : ''}
@@ -960,6 +966,7 @@ function viewUpload(){
     <div class="card stack">
       <div class="field"><label for="us">Subject</label><select id="us">${myCourses().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="__new">+ New subject…</option></select></div>
       <div class="field" id="newSubj" hidden><label for="uns">New subject name</label><input id="uns" placeholder="e.g. Chemistry"></div>
+      <label class="btn block" id="camBtn">${ico('camera',22)}Take a photo of notes<input type="file" id="ucam" accept="image/*" capture="environment" hidden></label>
       <label class="drop" id="drop">${ico('upload',36)}<b>Choose files</b><span class="muted small">or drag them here · PDF, Word, PowerPoint, photos, text</span>
         <input type="file" id="uf" multiple accept=".pdf,.docx,.pptx,.txt,.md,image/*,application/pdf" hidden></label>
       <div class="stack" style="gap:8px" id="ulist"></div>
@@ -972,6 +979,7 @@ function viewUpload(){
   ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => handle([...e.dataTransfer.files]));
   $('#uf').onchange = e => handle([...e.target.files]);
+  $('#ucam').onchange = e => handle([...e.target.files]);
   async function handle(files){
     let sid = $('#us').value;
     if (sid === '__new') { const name = $('#uns').value.trim(); if (!name) return toast('Name the new subject first'); sid = addSubject(name); }
@@ -1008,7 +1016,7 @@ function addSubject(name){
 
 /* ---------- Study group: shared notes, chat, challenges, scores (Firebase) ---------- */
 // Public web config (safe to publish; access is controlled by the Firestore rules).
-const FB_CONFIG = { apiKey: 'AIzaSyD3vNFUSjJD_Y7SnmRr7zrYreJSJR-4Ll0', authDomain: 'study-pocket-group.firebaseapp.com', projectId: 'study-pocket-group',
+const FB_CONFIG = { apiKey: 'AIzaSyD3vNFUSjJD_Y7SnmRr7zrYreJSJR-4Ll0', authDomain: location.hostname === 'shopbajanbb.com' ? 'shopbajanbb.com' : 'study-pocket-group.firebaseapp.com', projectId: 'study-pocket-group',
   storageBucket: 'study-pocket-group.firebasestorage.app', messagingSenderId: '1042856315141', appId: '1:1042856315141:web:d6a284c57b8a1426fc0f6c' };
 const FBV = '10.14.1';
 const Grp = { code: S.group?.code || null, name: S.group?.name || '', challenges: [], fb: null };
@@ -1019,10 +1027,11 @@ async function fb(){
   const [app, auth, fs] = await Promise.all([import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')]);
   const a = app.initializeApp(FB_CONFIG);
   const au = auth.getAuth(a);
+  await au.authStateReady();
   if (!au.currentUser) await auth.signInAnonymously(au);
-  await new Promise(r => { const off = auth.onAuthStateChanged(au, u => { if (u) { off(); r(); } }); });
   const db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache() });
-  Grp.fb = { fs, db, uid: au.currentUser.uid };
+  Grp.fb = { fs, db, auth, au, uid: au.currentUser.uid };
+  auth.onAuthStateChanged(au, u => { if (u) Grp.fb.uid = u.uid; });
   return Grp.fb;
 }
 const myName = () => S.group?.me || '';
@@ -1214,6 +1223,179 @@ function viewAsk(arg, mode){
 }
 
 
+/* ---------- Account: Google or email sign-in, and sync across devices ---------- */
+// Each signed-in account keeps its work in users/{uid}: one "main" doc plus one doc per own topic.
+const LOCAL_ONLY = ['a2hsHidden', 'sent', 'myTopics', 'updatedAt', 'acct'];
+const DEVICE = (() => { let d = localStorage.getItem('sp-device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('sp-device', d); } return d; })();
+const Acc = { user: null, unsub: null, timer: null, topicHash: {}, status: '' };
+const isAccount = u => u && !u.isAnonymous;
+const acctLabel = () => S.acct ? (S.acct.name || S.acct.email || 'your account') : '';
+
+function mergeState(local, remote, remoteNewer){
+  const a = remoteNewer ? remote : local, b = remoteNewer ? local : remote;
+  const out = Object.assign({}, b, a);
+  for (const k of ['review', 'drafts', 'best']) out[k] = Object.assign({}, b[k] || {}, a[k] || {});
+  out.settings = Object.assign({}, DEFAULT.settings, b.settings || {}, a.settings || {}, { notify: local.settings?.notify || false });
+  const sums = {};
+  for (const src of [b.summaries || {}, a.summaries || {}]) for (const [id, list] of Object.entries(src)) {
+    const m = new Map((sums[id] || []).map(x => [x.date, x])); for (const x of list || []) m.set(x.date, x);
+    sums[id] = [...m.values()].sort((x, y) => x.date < y.date ? -1 : 1);
+  }
+  out.summaries = sums;
+  out.days = [...new Set([...(b.days || []), ...(a.days || [])])].sort();
+  const tp = new Map((b.myTopics || []).map(t => [t.id, t])); for (const t of a.myTopics || []) tp.set(t.id, t);
+  out.myTopics = [...tp.values()].filter(t => !(a.removedTopics || []).includes(t.id));
+  for (const k of LOCAL_ONLY) if (k !== 'myTopics') out[k] = local[k];
+  out.welcomed = local.welcomed || remote.welcomed;
+  if (!(out.courses || []).length && (b.courses || []).length) out.courses = b.courses;
+  if (!out.name) out.name = b.name;
+  return out;
+}
+function cloudCopy(){ const o = {}; for (const [k, v] of Object.entries(S)) if (!LOCAL_ONLY.includes(k)) o[k] = v; o.topicIds = (S.myTopics || []).map(t => t.id); return o; }
+function userDoc(...p){ const { fs, db } = Grp.fb; return p.length % 2 ? fs.collection(db, 'users', Acc.user.uid, ...p) : fs.doc(db, 'users', Acc.user.uid, ...p); }
+
+async function pushNow(){
+  if (!isAccount(Acc.user)) return;
+  const { fs } = Grp.fb; clearTimeout(Acc.timer);
+  try {
+    const at = S.updatedAt || Date.now();
+    await fs.setDoc(userDoc('state', 'main'), { data: JSON.stringify(cloudCopy()), at, device: DEVICE });
+    const ids = new Set();
+    for (const t of S.myTopics || []) {
+      ids.add(t.id); const j = JSON.stringify(t);
+      if (Acc.topicHash[t.id] === j) continue;
+      if (j.length > 900000) continue;
+      await fs.setDoc(userDoc('topics', t.id), { data: j, at }); Acc.topicHash[t.id] = j;
+    }
+    for (const id of Object.keys(Acc.topicHash)) if (!ids.has(id)) { await fs.deleteDoc(userDoc('topics', id)).catch(()=>{}); delete Acc.topicHash[id]; }
+    Acc.status = 'Synced'; S.acct.synced = Date.now(); localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (e) { console.warn(e); Acc.status = 'Will sync when you’re back online'; }
+}
+function queuePush(){ if (!isAccount(Acc.user)) return; clearTimeout(Acc.timer); Acc.timer = setTimeout(pushNow, 2500); }
+
+async function pullMerge(snapData, firstHere){
+  const { fs } = Grp.fb;
+  const main = snapData || (await fs.getDoc(userDoc('state', 'main'))).data();
+  if (!main) return false;
+  const remote = JSON.parse(main.data || '{}');
+  const tdocs = await fs.getDocs(userDoc('topics'));
+  remote.myTopics = []; tdocs.forEach(d => { try { const t = JSON.parse(d.data().data); if ((remote.topicIds || []).includes(t.id)) { remote.myTopics.push(t); Acc.topicHash[t.id] = d.data().data; } } catch (e) {} });
+  S = mergeState(S, remote, firstHere || (main.at || 0) > (S.updatedAt || 0));
+  S.updatedAt = Math.max(S.updatedAt || 0, main.at || 0);
+  localStorage.setItem(KEY, JSON.stringify(S));
+  Grp.code = S.group?.code || null; Grp.name = S.group?.name || '';
+  return true;
+}
+const QUIET_VIEWS = ['read', 'add', 'edit', 'test', 'game', 'upload', 'welcome'];
+async function startSync(){
+  const { fs, au } = Grp.fb; Acc.user = au.currentUser;
+  if (!isAccount(Acc.user)) return;
+  const firstHere = S.acct?.uid !== Acc.user.uid;
+  S.acct = Object.assign({}, S.acct, { uid: Acc.user.uid, email: Acc.user.email || '', name: (Acc.user.displayName || '').split(' ')[0] });
+  if (!S.name && S.acct.name) S.name = S.acct.name;
+  await pullMerge(null, firstHere).catch(e => console.warn(e));
+  S.updatedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); syncToWorker();
+  await pushNow();
+  if (Grp.code) await fs.setDoc(gpath('members', Acc.user.uid), { uid: Acc.user.uid, name: myName() || S.name || 'Friend', joined: fs.serverTimestamp() }, { merge: true }).catch(()=>{});
+  Acc.unsub?.();
+  Acc.unsub = fs.onSnapshot(userDoc('state', 'main'), async snap => {
+    const d = snap.data(); if (!d || d.device === DEVICE || snap.metadata.hasPendingWrites) return;
+    if ((d.at || 0) <= (S.updatedAt || 0)) return;
+    await pullMerge(d).catch(e => console.warn(e)); syncToWorker();
+    const v = (location.hash.slice(1) || 'today').split('/')[0];
+    if (!QUIET_VIEWS.includes(v)) route();
+  });
+}
+async function afterSignIn(msg){
+  await startSync(); applySkin(); toast(msg || 'Signed in. Your work is synced.'); route();
+}
+function authError(e){
+  const c = e?.code || '';
+  const m = { 'auth/popup-closed-by-user': 'Sign-in closed', 'auth/cancelled-popup-request': 'Sign-in closed', 'auth/network-request-failed': 'You’re offline. Try again when you’re connected.',
+    'auth/invalid-credential': 'That email or password doesn’t match', 'auth/wrong-password': 'That email or password doesn’t match', 'auth/user-not-found': 'No account with that email yet. Tap Create account.',
+    'auth/invalid-email': 'Check the email address', 'auth/weak-password': 'Use at least 6 characters for the password', 'auth/email-already-in-use': 'That email already has an account. Tap Sign in.',
+    'auth/too-many-requests': 'Too many tries. Wait a minute and try again.' }[c];
+  console.warn(e); toast(m || 'Couldn’t sign in. Try again.');
+}
+const useRedirect = () => DEV !== 'pc' || isInstalled();
+async function signInGoogle(){
+  try {
+    const { auth, au } = await fb();
+    const provider = new auth.GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
+    const u = au.currentUser;
+    if (useRedirect()) { localStorage.setItem('sp-redirect', '1'); return u?.isAnonymous ? auth.linkWithRedirect(u, provider) : auth.signInWithRedirect(au, provider); }
+    try { u?.isAnonymous ? await auth.linkWithPopup(u, provider) : await auth.signInWithPopup(au, provider); }
+    catch (e) {
+      if (e.code === 'auth/credential-already-in-use') await auth.signInWithCredential(au, auth.GoogleAuthProvider.credentialFromError(e));
+      else if (e.code === 'auth/popup-blocked') { localStorage.setItem('sp-redirect', '1'); return u?.isAnonymous ? auth.linkWithRedirect(u, provider) : auth.signInWithRedirect(au, provider); }
+      else throw e;
+    }
+    await afterSignIn();
+  } catch (e) { authError(e); }
+}
+async function finishRedirect(){
+  if (!localStorage.getItem('sp-redirect')) return;
+  localStorage.removeItem('sp-redirect');
+  try {
+    const { auth, au } = await fb();
+    try { await auth.getRedirectResult(au); }
+    catch (e) { if (e.code === 'auth/credential-already-in-use') await auth.signInWithCredential(au, auth.GoogleAuthProvider.credentialFromError(e)); else throw e; }
+    if (isAccount(au.currentUser)) await afterSignIn();
+  } catch (e) { authError(e); }
+}
+async function signInEmail(email, pass, create){
+  try {
+    const { auth, au } = await fb();
+    const u = au.currentUser;
+    if (create) {
+      if (u?.isAnonymous) await auth.linkWithCredential(u, auth.EmailAuthProvider.credential(email, pass));
+      else await auth.createUserWithEmailAndPassword(au, email, pass);
+    } else await auth.signInWithEmailAndPassword(au, email, pass);
+    await afterSignIn(create ? 'Account made. Your work is synced.' : null);
+  } catch (e) { authError(e); }
+}
+async function resetPassword(email){
+  if (!email) return toast('Type your email first');
+  try { const { auth, au } = await fb(); await auth.sendPasswordResetEmail(au, email); toast('Check your email for a reset link'); } catch (e) { authError(e); }
+}
+async function signOutAll(){
+  try { await pushNow(); const { auth, au } = await fb(); Acc.unsub?.(); Acc.unsub = null; await auth.signOut(au); } catch (e) { console.warn(e); }
+  const keep = { welcomed: true, a2hsHidden: S.a2hsHidden };
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), keep); localStorage.setItem(KEY, JSON.stringify(S));
+  Grp.fb = null; Grp.code = null; Grp.name = ''; Acc.user = null; Acc.topicHash = {};
+  toast('Signed out. Your work is safe in your account.'); location.hash = '#welcome/1'; route();
+}
+function accountCard(where){
+  if (S.acct?.uid) {
+    const when = S.acct.synced ? new Date(S.acct.synced).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    return `<div class="card acct"><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="icon-tile" style="background:var(--accent);width:42px;height:42px;flex:none">${ico('check',22,'#fff')}</span>
+      <div style="flex:1;min-width:0"><b>Signed in${(S.name || S.acct.name) ? ' as ' + esc(S.name || S.acct.name) : ''}</b><div class="small muted" style="overflow:hidden;text-overflow:ellipsis">${esc(S.acct.email || '')}</div>
+      <div class="small" style="margin-top:2px">${esc(Acc.status || 'Synced')}${when ? ' · ' + when : ''}</div></div></div>
+      ${where === 'me' ? `<div class="row" style="margin-top:12px"><button class="btn ghost small" id="syncNow">Sync now</button><button class="link" id="signOut">Sign out</button></div>` : ''}</div>`;
+  }
+  return `<div class="card acct">
+    <h2>${where === 'welcome' ? 'Already use Study Pocket?' : 'Your account'}</h2>
+    <p class="muted small" style="margin-top:4px">${where === 'welcome' ? 'Sign in to bring your notes, summaries and scores here. New? Sign in so your work follows you to every device.' : 'Sign in on each device. Your summaries, progress, courses and scores stay the same everywhere.'}</p>
+    <button class="btn block gbtn" id="gSign" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <details class="email" style="margin-top:10px"><summary class="link">Use email instead</summary>
+      <div class="stack" style="gap:10px;margin-top:10px">
+        <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></div>
+        <div class="row" style="flex-wrap:nowrap"><button class="btn small" id="eIn" style="flex:1">Sign in</button><button class="btn ghost small" id="eNew" style="flex:1">Create account</button></div>
+        <button class="link small" id="eReset" style="align-self:flex-start">Forgot password?</button>
+      </div></details></div>`;
+}
+function wireAccount(rerender){
+  const busy = async (b, fn) => { b.disabled = true; try { await fn(); } finally { b.disabled = false; rerender(); } };
+  $('#gSign')?.addEventListener('click', e => busy(e.currentTarget, signInGoogle));
+  const em = () => $('#aEmail').value.trim(), pw = () => $('#aPass').value;
+  $('#eIn')?.addEventListener('click', e => { if (!em() || pw().length < 6) return toast('Add your email and a password (6+ characters)'); busy(e.currentTarget, () => signInEmail(em(), pw(), false)); });
+  $('#eNew')?.addEventListener('click', e => { if (!em() || pw().length < 6) return toast('Add your email and a password (6+ characters)'); busy(e.currentTarget, () => signInEmail(em(), pw(), true)); });
+  $('#eReset')?.addEventListener('click', () => resetPassword($('#aEmail').value.trim()));
+  $('#syncNow')?.addEventListener('click', async e => { e.currentTarget.disabled = true; await pushNow(); toast(Acc.status); rerender(); });
+  $('#signOut')?.addEventListener('click', e => { const b = e.currentTarget; if (b.dataset.sure) return signOutAll(); b.dataset.sure = 1; b.textContent = 'Tap again to sign out'; });
+}
+
 /* ---------- Welcome guide: what it does, home screen, reminders, how to study ---------- */
 const DEV = (() => { const ua = navigator.userAgent;
   if (/iPad/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) return 'ipad';
@@ -1257,6 +1439,7 @@ function viewWelcome(arg){
     if (step === 1) { if (!Array.isArray(S.courses)) { S.courses = []; save(); }
       html = `<div class="stack">${dots}
       <div><div class="eyebrow">Step 1 of 3</div><h1 style="margin-top:6px">About you</h1></div>
+      ${accountCard('welcome')}
       <div class="field"><label for="wname">Your first name</label><input id="wname" maxlength="24" autocomplete="given-name" value="${esc(S.name||'')}" placeholder="e.g. Jaden"></div>
       <div><h2 style="margin-top:4px">Pick your courses</h2>
       <p class="muted" style="margin-top:8px">Tap every course you take. You'll only get notes, questions, games and facts for these. Change them any time in <b>Me</b>.</p></div>
@@ -1305,6 +1488,7 @@ function viewWelcome(arg){
     $('#next').onclick = () => { if (step === 4) return done();
       if (step === 1) { const nm = $('#wname').value.trim(); if (!nm) { $('#wname').focus(); return toast('Add your first name'); } S.name = nm; save(); if (!(S.courses||[]).length) return toast('Pick at least one course'); }
       step++; render(); };
+    if (step === 1) wireAccount(render);
     $('#wname')?.addEventListener('input', e => { S.name = e.target.value.trim(); localStorage.setItem(KEY, JSON.stringify(S)); });
     document.querySelectorAll('[data-course]').forEach(b => b.onclick = () => { toggleCourse(b.dataset.course); render(); });
     document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { dev = b.dataset.dev; render(); });
@@ -1362,6 +1546,7 @@ function viewMe(){
   $('#app').innerHTML = `<div class="stack">
     <div class="label">Settings</div>
     <h1>Me</h1>
+    ${accountCard('me')}
     <a class="card tint row" href="#welcome/2" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${ico('spark',24)}<span style="flex:1"><b>How to use Study Pocket</b><br><span class="small muted">Add it to your home screen, turn on reminders, and study tips</span></span>${ico('arrow',20)}</a>
     <div class="card"><div class="switch"><div><h2>${ico('bell',20)} Fact reminders</h2><p class="muted small" style="margin-top:4px">Little facts from your notes through the day.</p></div><input type="checkbox" id="notify" ${S.settings.notify?'checked':''} aria-label="Fact reminders"></div>
       ${ios && !installed ? `<p class="small" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--pop-soft)">On iPhone and iPad, add Study Pocket to your home screen first (Share, then Add to Home Screen), then open it from there to turn these on.</p>` : ''}
@@ -1374,9 +1559,10 @@ function viewMe(){
     <div class="card"><h2>My courses</h2><p class="muted small" style="margin-top:4px">You only get notes, questions, games and facts for the courses you tick.</p><div style="margin-top:12px">${courseTiles()}</div></div>
     <div class="card"><h2>Exams</h2><div class="stack" style="gap:10px;margin-top:12px" id="exams">${exams().map((e,i)=>`<div class="row" style="gap:8px"><span class="dot" style="background:${subj(e.subject).colour}"></span><input class="grow" style="flex:1;min-width:140px;border:2px solid var(--ink);border-radius:12px;padding:10px" value="${esc(e.label)}" data-el="${i}"><input type="date" value="${e.date}" data-ed="${i}" style="border:2px solid var(--ink);border-radius:12px;padding:9px"></div>`).join('')}</div></div>
     <div class="card"><h2>Look</h2><div class="skins" style="margin-top:12px">${SKINS.map(([c,n,col])=>`<button data-skin="${c}" aria-pressed="${S.settings.skin===c}"><i style="background:${col}"></i>${n}</button>`).join('')}</div></div>
-    <div class="card"><h2>Move my work to another device</h2><p class="muted small" style="margin-top:6px">Your summaries are saved on this device. Save a backup file here, then load it on your other device.</p>
+    <div class="card"><h2>Backup file</h2><p class="muted small" style="margin-top:6px">${S.acct?.uid ? 'Your work already syncs to your account. You can also keep a backup file.' : 'Not signing in? Save a backup file here, then load it on your other device.'}</p>
       <div class="row" style="margin-top:12px"><button class="btn ghost small" id="exp">Save backup</button><label class="btn ghost small">Load backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
   </div>`;
+  wireAccount(viewMe);
   $('#notify').onchange = async e => {
     if (e.target.checked) { const ok = await enableNotify(); e.target.checked = ok; }
     S.settings.notify = e.target.checked; save();
@@ -1479,6 +1665,8 @@ function banner(){
 applySkin();
 if (!S.welcomed && !location.hash) location.hash = '#welcome';
 route();
+if (localStorage.getItem('sp-redirect')) finishRedirect();
+else if (S.acct?.uid) fb().then(({ au }) => isAccount(au.currentUser) ? startSync() : (delete S.acct, localStorage.setItem(KEY, JSON.stringify(S)))).catch(e => console.warn(e));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; return navigator.serviceWorker.ready; }).then(r => { swReg = r; tick(); syncToWorker(); }).catch(()=>{});
 setInterval(tick, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
