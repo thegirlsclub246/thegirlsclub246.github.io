@@ -117,15 +117,13 @@ footer{text-align:center;font-size:.85rem;color:var(--muted);margin-top:32px}
 </div>
 
 <script>
-/* Each key is one sign-up: ?g=digital|paid|ready|journey|founding.
+/* Each key is one sign-up: ?g=digital|ready|journey|founding (?g=paid now goes to ../get-paid/).
    form = MailerLite embedded form id. Its success message holds the download link. */
 var GUIDES = {
   digital: {mlid:"204615275141662064", links:[["Shop-Bajan-Guide-1-Create-a-Digital-Product.pdf","Open my guide"]], form:"qpX8d2", title:"Make your first <span>digital product</span>", lead:"Free guide 1 of 2, made for you. Read it in 15 minutes, make your product this week.",
-            next:'Want guide 2, on getting paid in Barbados? <a href="?g=paid">Get it here</a>.'},
-  paid:    {mlid:"204615544119232302", links:[["Shop-Bajan-Guide-2-Get-Paid-in-Barbados.pdf","Open my guide"]], form:"0KfmOj", title:"Get paid in <span>Barbados</span>", lead:"Free guide 2 of 2: what works from Barbados, what doesn't, and how to set up step by step.",
-            next:'Missed guide 1, on making your first digital product? <a href="?g=digital">Get it here</a>.'},
-  ready:   {mlid:"204615934198940852", links:[["Shop-Bajan-Guide-1-Create-a-Digital-Product.pdf","Open guide 1"],["Shop-Bajan-Guide-2-Get-Paid-in-Barbados.pdf","Open guide 2"]], ask:"Get your free guides", btn:"Get my guides", done:"Here are your free guides. Tap each one to open it.", form:"X4EwlU", title:"Your free <span>starter guides</span>", lead:"Both Shop Bajan guides in one: make your first digital product, then get paid for it from Barbados.",
-            next:'Want to sell it on Shop Bajan? <a href="?g=founding">See our founding vendor spots</a>.'},
+            next:'Next: get paid for it from Barbados. <a href="../get-paid/">Get the Get Paid guide (BBD $10)</a>.'},
+  ready:   {mlid:"204615934198940852", links:[["Shop-Bajan-Guide-1-Create-a-Digital-Product.pdf","Open guide 1"],["Shop-Bajan-Free-Guide-START-Start-With-0.pdf","Open guide 2"]], ask:"Get your free guides", btn:"Get my guides", done:"Here are your free guides. Tap each one to open it.", form:"X4EwlU", title:"Your free <span>starter guides</span>", lead:"Two free guides in one: make your first digital product, plus every free tool you need to make, sell and track it.",
+            next:'Ready to get paid for it? <a href="../get-paid/">Get the Get Paid in Barbados guide (BBD $10)</a>.'},
   journey: {mlid:"204616912001303786", links:[["../journey/","Open my task tracker"]], ask:"Get your free tracker", btn:"Get my tracker", done:"Here's your free tracker. Tap below to open it.", form:"vbhLfX", title:"Your free <span>task tracker</span>", lead:"A simple tracker to help you get things out of your head and get them done.",
             next:'Ready to make something to sell? <a href="?g=ready">Get our free starter guides</a>.'},
   start:   {mlid:"204680277879949054", form:"usKdtF", file:"Shop-Bajan-Free-Guide-START-Start-With-0.pdf", title:"Start with <span>$0</span>", lead:"The free tools list: every free tool you need to make, sell and track your first digital product.", next:'Next: make your first product. <a href="?g=digital">Get the DIGITAL guide</a>.'},
@@ -148,9 +146,9 @@ var SHOP = [
   {key:"reelkit", rmv:true, tag:"Done for you", name:"A Month of Reels in One Afternoon", text:"30 reel scripts written for Bajan small businesses, a one-afternoon shot list and every caption. No face needed.", price:"US$17 early price until Thu 10 Dec (then US$27)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsPJewQFTU0ssubeHTP6?quantity=1"},
   {key:"emailkit", rmv:true, tag:"Done for you", name:"Emails That Sell For You", text:"12 emails, already written, for your launch, new buyers and people who almost bought. Copy, paste, schedule.", price:"US$17 early price until Thu 10 Dec (then US$27)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsPKH0YAavyX7vfC58UE?quantity=1"},
   {key:"trackkit", rmv:true, tag:"Done for you", name:"Which Post Made Me Money?", text:"A ready-made Google Sheet. Log a sale in 30 seconds and see what you kept and which post brought the sale.", price:"US$17 early price until Thu 10 Dec (then US$27)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsPKdODS87GB3a2p9a5c?quantity=1"},
-  {key:"ready",    tag:"Free guides", name:"Free starter guides", text:"Both guides in one: make your first digital product and get paid for it."},
+  {key:"ready",    tag:"Free guides", name:"Free starter guides", text:"Two guides in one: make your first digital product, plus every free tool you need."},
   {key:"digital",  tag:"Free guide",  name:"Make your first digital product", text:"7 steps and copy-and-paste prompts. Read it in 15 minutes."},
-  {key:"paid",     tag:"Free guide",  name:"Get paid in Barbados", text:"What works from Barbados, what doesn't, and how to set up."},
+  {key:"getpaid", rmv:true, tag:"Guide", name:"Get paid in Barbados", text:"What works from Barbados, what doesn't, and how to set up step by step. Instant download.", price:"BBD $10 (US$5)", pay:"../get-paid/"},
   {key:"start", tag:"Free guide", name:"Start with $0: the free tools list", text:"Every free tool you need to make, sell and track your first product."},
   {key:"spark", tag:"Free guide", name:"Product idea finder", text:"Find a product idea people already want."},
   {key:"price", tag:"Free guide", name:"Pricing cheat sheet", text:"Set a price that sells and still pays you."},
@@ -172,6 +170,8 @@ var PAY_LABEL = "Leh we go!";
 /* Hide free guides whose sign-up form isn't set up yet. */
 SHOP = SHOP.filter(function(it){ return !GUIDES[it.key] || GUIDES[it.key].form; });
 var key = (new URLSearchParams(location.search).get("g") || "digital").toLowerCase();
+/* Guide 2 is now a paid guide with its own page. */
+if (key === "paid") location.replace("../get-paid/");
 if (!GUIDES[key] || !GUIDES[key].form) key = "digital";
 var g = GUIDES[key];
 document.getElementById("title").innerHTML = g.title;
@@ -210,7 +210,7 @@ document.getElementById("getTitle").textContent = mine ? mine.name : "Your freeb
 /* The kit that matches this free guide goes first. */
 var RELATED = {reel:"reelkit", email:"emailkit", track:"trackkit"};
 var GROUPS = [
-  {name:"Done for you", sub:"Skip the work: it's already written for you.", test:function(it){ return it.tag === "Done for you"; }},
+  {name:"Done for you", sub:"Skip the work: it's already written for you.", test:function(it){ return it.tag === "Done for you" || it.tag === "Guide"; }},
   {name:"30-day challenges", sub:"One action a day, with prompts and templates.", test:function(it){ return it.tag === "30-day challenge"; }},
   {name:"More free guides", sub:"Tap one to get it free.", test:function(it){ return /^Free/.test(it.tag); }},
   {name:"Online courses", sub:"Learn a beauty skill from your phone.", test:function(it){ return it.tag === "Online course"; }},
@@ -246,7 +246,7 @@ GROUPS.forEach(function(gr){
       else pr.textContent = it.price;
       var a = el.querySelector(".pay");
       if (it.rmv){ var r = document.createElement("p"); r.className = "rmv"; r.textContent = "Results may vary. Not a promise of income."; a.insertAdjacentElement("afterend", r); }
-      if (it.pay){ a.href = it.pay; a.querySelector("span").textContent = PAY_LABEL; }
+      if (it.pay){ a.href = it.pay; a.querySelector("span").textContent = PAY_LABEL; if (/^\.\.\//.test(it.pay)) a.removeAttribute("target"); }
       else { a.removeAttribute("href"); a.style.opacity = ".6"; a.querySelector("span").textContent = "Coming soon"; a.querySelector(".arrow").textContent = ""; }
     } else {
       el.querySelector(".go").href = "?g=" + it.key;
