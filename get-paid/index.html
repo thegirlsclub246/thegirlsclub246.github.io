@@ -142,7 +142,7 @@ document.getElementById("list").addEventListener("submit", function(ev){
     .then(function(r){ return r.json(); })
     .then(function(j){
       if (!j || !j.success) throw new Error("fail");
-      document.getElementById("list").innerHTML = '<h2>You\'re on the list! 🎉</h2><p>Check your email and tap the button to confirm, so our emails reach you.</p>';
+      document.getElementById("list").innerHTML = '<h2>You\'re on the list! 🎉</h2><p>Thanks for joining. We'll email you when there's something new.</p>';
       track("Lead", {content_name:"Waitlist"});
     })
     .catch(function(){ err.textContent = "That didn't go through. Please try again in a moment."; err.hidden = false; btn.disabled = false; btn.textContent = "Join the waitlist"; });
