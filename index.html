@@ -1023,7 +1023,7 @@ var LAUNCH=Date.parse("2026-12-10T00:00:00-04:00"); /* Barbados time (UTC-4, no 
 /* Signups land in the "TGC Vendor Sign-ups (Responses)" Google Sheet, tagged type = "shop-bajan-waitlist" */
 var FORM="https://docs.google.com/forms/d/e/1FAIpQLSfGTId0Oa7jR23yfKmouDejd1AVFxPNZA8QMfMkK3JWV0mCFA/formResponse",FIELD="entry.858011822";
 var WA="12468504460",SITE="https://shopbajanbb.com/",KEY="tgc-sb-waitlist";
-var ML_WAITLIST=""; /* MailerLite Waitlist form id */
+var ML_WAITLIST="206148318368105785"; /* MailerLite Waitlist form id */
 function gc(path,title){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:path,title:title,event:true})}catch(e){}}
 function store(v){try{if(v===undefined)return localStorage.getItem(KEY);if(v===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,v)}catch(e){}return null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1103,7 +1103,7 @@ f.addEventListener("submit",function(e){
     utm:{source:q.get("utm_source")||"",medium:q.get("utm_medium")||"",campaign:q.get("utm_campaign")||"",content:q.get("utm_content")||""},ref:document.referrer||"",page:location.href.split("#")[0]};
   var fd=new FormData();fd.append(FIELD,JSON.stringify(data));
   /* Email sign-ups also join the MailerLite Waitlist group, so we can email them. */
-  if(c.type==="email"&&ML_WAITLIST){try{var mf=new FormData();mf.append("fields[email]",c.value);mf.append("fields[name]",name);mf.append("ml-submit","1");mf.append("anticsrf","true");fetch("https://assets.mailerlite.com/jsonp/2810799/forms/"+ML_WAITLIST+"/subscribe",{method:"POST",body:mf}).catch(function(){})}catch(x){}}
+  if(c.type==="email"&&ML_WAITLIST){try{var mf=new FormData();mf.append("fields[email]",c.value);mf.append("ml-submit","1");mf.append("anticsrf","true");fetch("https://assets.mailerlite.com/jsonp/2810799/forms/"+ML_WAITLIST+"/subscribe",{method:"POST",body:mf}).catch(function(){})}catch(x){}}
   fetch(FORM,{method:"POST",mode:"no-cors",body:fd}).then(function(){
     store(JSON.stringify({name:name,role:role,via:c.type}));
     gc("event/waitlist-join"+(role==="brand"?"-brand":""),"Waitlist joined");
