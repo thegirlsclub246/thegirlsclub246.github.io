@@ -111,6 +111,7 @@ const TYPES={
   food:{label:"Cakes, food or catering",service:"Item",queue:"Pick-up line",services:[sv("Birthday cake (8 inch)",150,15),sv("Birthday cake (2 tier)",380,15),sv("Cupcakes (dozen)",72,10),sv("Black cake (9 inch)",180,10),sv("Meal prep (5 meals)",140,10),sv("Party platter (50 pieces)",175,15)]},
   events:{label:"DJ, photography or events",service:"Package",queue:"Waiting list",services:[sv("DJ, 4 hours",800,240),sv("DJ + sound system, 6 hours",1400,360),sv("Photo session, 1 hour",300,60),sv("Event photos, half day",900,240),sv("Wedding photos, full day",2500,480),sv("Photo booth, 3 hours",650,180)]},
   coach:{label:"Tutor or personal trainer",service:"Session",queue:"Waiting list",services:[sv("CSEC maths, 1 hour",60,60),sv("Common Entrance prep, 1 hour",50,60),sv("Group class (up to 4)",30,60),sv("Personal training, 1 hour",80,60),sv("Online session, 1 hour",50,60),sv("8-session package",440,480)]},
+  rental:{label:"Rentals (party, equipment or vehicles)",service:"Rental",queue:"Waiting list",services:[sv("1-day rental",100,30),sv("Weekend rental",180,30),sv("Weekly rental",400,30),sv("Delivery and set-up",50,60)]},
   other:{label:"Something else",service:"Service",queue:"Walk-in queue",services:[sv("Standard",50,60),sv("Premium",100,90)]}};
 const T=()=>TYPES[state.settings.type]||TYPES.barber;
 function applyTerms(){const t=T();document.querySelectorAll("[data-t]").forEach(el=>{el.textContent=el.dataset.t==="servicelc"?t.service.toLowerCase():t[el.dataset.t]})}
