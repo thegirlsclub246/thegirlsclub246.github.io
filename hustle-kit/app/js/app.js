@@ -1,8 +1,8 @@
 // Owner app: sign-in check, onboarding, saving to Supabase, and booking requests from customers.
 // The screens and features themselves live in app-core.js (ported from the prototype).
 var BOOK_LINK = "";
-const TABKEY = "hustlebook.tab", CACHE = "hustlebook.cache";
-let uid = 1, business = null, saveTimer = null, saving = false, dirty = false;
+const TABKEY = "hustlebook.tab", CACHE = "hustlebook.cache", BIZKEY = "hustlebook.biz";
+let uid = 1, business = null, businesses = [], me = null, saveTimer = null, saving = false, dirty = false;
 
 // ---------- saving ----------
 function setSync(text, st){const el=$("sync");if(el){el.textContent=text;el.dataset.state=st||""}}
@@ -19,7 +19,7 @@ async function flush(){
   const {error}=await sb.from("businesses").update({profile:{settings,services,specials,gallery},data:{items,clients,queue},updated_at:new Date().toISOString()}).eq("id",business.id);
   saving=false;
   if(error){dirty=true;setSync("Not saved yet. Retrying…","err");saveTimer=setTimeout(flush,5000);return}
-  if(!dirty)setSync("All changes saved","ok");
+  if(!dirty){setSync("All changes saved","ok");if(businesses.length)fillBizSel()}
 }
 window.addEventListener("beforeunload",e=>{if(dirty||saving){e.preventDefault();e.returnValue=""}});
 window.addEventListener("online",()=>{if(dirty)flush()});
@@ -31,15 +31,32 @@ async function boot(){
   if(!session){location.replace("index.html");return}
   $("acctEmail").textContent="Signed in as "+session.user.email;
   if(!(await checkSubscription(session)))return;
-  const {data,error}=await sb.from("businesses").select("*").eq("owner_id",session.user.id).maybeSingle();
+  me=session;
+  // One sign-in can hold more than one business. Open the one used last on this device.
+  const {data:rows,error}=await sb.from("businesses").select("*").eq("owner_id",session.user.id);
   if(error){
     // Fall back to the copy saved on this device so the owner can still see today's bookings.
     $("onboard").hidden=false;$("onboard").innerHTML=`<div class="card"><h2>Couldn't load your book</h2><p class="note full">Check your internet connection, then refresh this page.</p></div>`;
     return;
   }
-  if(!data){onboarding(session);return}
-  start(data);
+  businesses=(rows||[]).slice().sort((a,b)=>bizName(a).localeCompare(bizName(b)));
+  if(!businesses.length){onboarding(session);return}
+  let want=null;try{want=localStorage.getItem(BIZKEY)}catch(e){}
+  start(businesses.find(b=>String(b.id)===want)||businesses[0]);
 }
+function bizName(b){return ((b.profile||{}).settings||{}).name||b.slug||"My business"}
+function fillBizSel(){
+  const el=$("bizSel");
+  el.innerHTML=businesses.map(b=>`<option value="${esc(String(b.id))}">${esc(b.id===business.id?(state.settings.name||bizName(b)):bizName(b))}</option>`).join("")+`<option value="__new">＋ Add another business</option>`;
+  el.value=String(business.id);
+}
+$("bizSel").addEventListener("change",async e=>{
+  const v=e.target.value;
+  if(dirty||saving){setSync("Saving…","busy");clearTimeout(saveTimer);await flush()}
+  if(v==="__new"){$("ownerView").hidden=true;onboarding(me,true);return}
+  try{localStorage.setItem(BIZKEY,v)}catch(err){}
+  location.reload();
+});
 // Hustle Kit is for paying subscribers. The database enforces this;
 // this only explains it nicely. If the check itself fails, carry on and let the database decide.
 const STORE_URL=new URL("../",location.href).href;
@@ -66,14 +83,16 @@ async function checkSubscription(session){
   return false;
 }
 function start(row){
-  business=row;const p=row.profile||{},d=row.data||{};
+  business=row;try{localStorage.setItem(BIZKEY,String(row.id))}catch(e){}
+  if(!businesses.some(b=>b.id===row.id))businesses.push(row);
+  const p=row.profile||{},d=row.data||{};
   state={settings:{...DEFAULT_SETTINGS,...(p.settings||{})},services:p.services||[],specials:p.specials||[],gallery:p.gallery||[],items:d.items||[],clients:d.clients||[],queue:d.queue||[]};
   uid=Math.max(0,...state.items.map(i=>+i.id||0))+1;
   setLink(row.slug);
   $("onboard").hidden=true;$("ownerView").hidden=false;
   $("today").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   $("invDay").value=TODAY;$("invFrom").value=iso(new Date(now.getFullYear(),now.getMonth(),1));$("invTo").value=TODAY;
-  fillSettings();renderServices();render();resetForm();renderGallery();
+  fillSettings();renderServices();render();resetForm();renderGallery();fillBizSel();
   let tab="today";try{tab=localStorage.getItem(TABKEY)||"today"}catch(e){}
   showTab(["today","clients","money","setup"].includes(tab)?tab:"today");spKindUI();
   setSync("All changes saved","ok");
@@ -107,10 +126,10 @@ function offerImport(){
 }
 
 // ---------- first-time setup ----------
-function onboarding(session){
+function onboarding(session,another){
   const el=$("onboard");el.hidden=false;
   el.innerHTML=`<header><h1>Hustle <span>Book</span></h1></header>
-  <p class="lede">Welcome. Tell us about your business to set up your book. You can change all of this later.</p>
+  <p class="lede">${another?"Add another business. It gets its own bookings, clients, money and booking link, and you switch between them at the top.":"Welcome. Tell us about your business to set up your book. You can change all of this later."}</p>
   <form id="obForm">
     <label class="full">Business name<input id="obName" required maxlength="60" placeholder="e.g. Nails by Keisha"></label>
     <label class="full">Type of business<select id="obType">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join("")}</select></label>
@@ -119,7 +138,9 @@ function onboarding(session){
     <label class="full">WhatsApp number<input id="obWa" inputmode="tel" placeholder="246 555 0000"></label>
     <p class="err full" id="obErr" hidden></p>
     <button class="primary full" type="submit" id="obBtn">Create my book</button>
+    ${another?`<button class="full" type="button" id="obCancel">Cancel</button>`:""}
   </form>`;
+  if(another)$("obCancel").addEventListener("click",()=>{el.hidden=true;$("ownerView").hidden=false;fillBizSel()});
   let slugTouched=false;
   const showLink=()=>$("obLink").textContent="Customers will book at "+new URL("book.html?b="+($("obSlug").value||"your-name"),location.href).href;
   $("obName").addEventListener("input",()=>{if(!slugTouched){$("obSlug").value=slugify($("obName").value);showLink()}});
@@ -134,7 +155,8 @@ function onboarding(session){
     const row={owner_id:session.user.id,slug,profile:{settings,services:[],specials:[]},data:{items:[],clients:[],queue:[]}};
     const {data,error}=await sb.from("businesses").insert(row).select().single();
     $("obBtn").disabled=false;$("obBtn").textContent="Create my book";
-    if(error){showErr(error.code==="23505"?"That booking link name is already taken. Try another one.":"Couldn't create your book: "+error.message);return}
+    if(error){showErr(error.code==="23505"&&/owner/i.test(error.message+" "+(error.details||""))?"This account can only hold one business right now. Email hello@shopbajanbb.com and we'll switch it on.":error.code==="23505"?"That booking link name is already taken. Try another one.":"Couldn't create your book: "+error.message);return}
+    if(another){try{localStorage.setItem(BIZKEY,String(data.id));localStorage.setItem(TABKEY,"setup")}catch(e){}location.reload();return}
     start(data);toast("Your book is ready. Check the prices in Setup.");
   });
   function showErr(m){$("obErr").textContent=m;$("obErr").hidden=false}
