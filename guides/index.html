@@ -74,6 +74,21 @@ footer{text-align:center;font-size:.85rem;color:var(--muted);margin-top:32px}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue)}
 .btn:disabled{opacity:.7}
 .sign .err{color:#B3261E;font-weight:700;margin:4px 0 0}
+.item.wide p.txt{-webkit-line-clamp:unset}
+.pick{background:var(--blue);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 10px;font-size:.92rem;line-height:1.45}
+.pick b{display:block;font-family:var(--serif);font-weight:800;color:var(--gold);font-size:1.1rem;margin:0 0 6px}
+.pick p{margin:0 0 6px}.pick p:last-child{margin:0}
+.pick a{color:var(--gold);font-weight:700}
+.inside{margin:6px 0 2px;border:2px solid var(--line);border-radius:12px;background:var(--cream);font-size:.85rem;line-height:1.45}
+.inside summary{cursor:pointer;padding:10px 12px;font-weight:700;color:var(--blue);list-style:none}
+.inside summary::-webkit-details-marker{display:none}
+.inside summary::after{content:" +";color:var(--coral);font-weight:800}
+.inside[open] summary::after{content:" \2212"}
+.inside h4{margin:2px 12px 4px;font-family:var(--serif);font-weight:800;color:var(--blue);font-size:.95rem}
+.inside ul{margin:0 12px 10px;padding:0;list-style:none}
+.inside li{position:relative;padding-left:22px;margin:0 0 5px;color:var(--ink)}
+.inside ul.yes li::before{content:"\2713";position:absolute;left:2px;color:var(--blue);font-weight:800}
+.inside ul.no li::before{content:"\2715";position:absolute;left:2px;color:var(--coral);font-weight:800}
 </style>
 </head>
 <body>
@@ -141,8 +156,12 @@ var GUIDES = {
 /* Storefront. Free items link to their sign-up. Paid items show the animated pay button.
    To add a paid product: {key:"", tag:"Paid", name:"", text:"", price:"BBD $00", pay:"https://your-payment-link"} */
 var SHOP = [
-  {key:"challenge5k", rmv:true, tag:"30-day challenge", name:"The 5K Month Bundle", text:"Both challenges in one: grow toward a 5,000 month with offers, content, Meta ads and emails.", price:"BBD $20 (US$10)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsMxcZqX88n9KeYzbKfc?quantity=1&redirect_url=https%3A%2F%2Fshopbajanbb.com%2F5k-month%2Fthanks.html"},
-  {key:"challenge1k", rmv:true, tag:"30-day challenge", name:"The 1K Month Bundle", text:"Make your first 1,000 from one product, digital or physical. One action a day for 30 days, with exact Claude prompts and templates.", price:"BBD $20 (US$10)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsMwq32ORiteWbY8KrO4?quantity=1&redirect_url=https%3A%2F%2Fshopbajanbb.com%2F1k-month%2Fthanks.html"},
+  {key:"challenge5k", rmv:true, wide:true,
+   inside:["The 5K Month and the 1K Month: 2 PDFs, 60 days of daily actions","Week 1: your scoreboard, your 5K maths, an offer ladder, bundles and gift offers","Week 2: a faceless content engine: 30 days planned, reels, carousels and 2 weeks scheduled","Week 3: Meta ads: the right goal, targeting places you can sell to, 3 ad angles and stop rules","Week 4: email sequences, abandoned-checkout emails, a deadline launch and repeat buyers","The ad mistakes that cost us money, so you can skip them"],
+   notin:["Your ad budget (we suggest starting at US$5 a day)","Done-for-you ads, posts or emails: you make your own with the prompts","Video lessons or one-to-one coaching","Resell rights: it's for your own use"], tag:"30-day challenge", name:"The 5K Month Bundle", text:"Both challenges in one: grow toward a 5,000 month with offers, content, Meta ads and emails.", price:"BBD $20 (US$10)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsMxcZqX88n9KeYzbKfc?quantity=1&redirect_url=https%3A%2F%2Fshopbajanbb.com%2F5k-month%2Fthanks.html"},
+  {key:"challenge1k", rmv:true, wide:true,
+   inside:["30 days, one small action a day (20 to 60 minutes)","Week 1: pick your product, check people want it, set your price and make it","Week 2: get paid from Barbados, set up WhatsApp Business and test your checkout","Week 3: faceless content: 20 hooks, reels, money maths posts and comment-keyword DMs","Week 4: your email list, launch day, sales chats, reviews and follow-ups","Exact Claude prompts and copy-and-paste templates for every day","Weekly check-ins and a 30-day tracker"],
+   notin:["Meta ads (they're in the 5K Month)","A product made for you: you make your own","Video lessons or one-to-one coaching","Paid tools: it all runs on free apps like Claude, Canva and WhatsApp Business","Resell rights: it's for your own use"], tag:"30-day challenge", name:"The 1K Month Bundle", text:"Make your first 1,000 from one product, digital or physical. One action a day for 30 days, with exact Claude prompts and templates.", price:"BBD $20 (US$10)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsMwq32ORiteWbY8KrO4?quantity=1&redirect_url=https%3A%2F%2Fshopbajanbb.com%2F1k-month%2Fthanks.html"},
   {key:"reelkit", rmv:true, tag:"Done for you", name:"A Month of Reels in One Afternoon", text:"30 reel scripts written for Bajan small businesses, a one-afternoon shot list and every caption. No face needed.", price:"BBD $18 (US$9)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsPJewQFTU0ssubeHTP6?quantity=1"},
   {key:"emailkit", rmv:true, tag:"Done for you", name:"Emails That Sell For You", text:"12 emails, already written, for your launch, new buyers and people who almost bought. Copy, paste, schedule.", price:"BBD $18 (US$9)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsPKH0YAavyX7vfC58UE?quantity=1"},
   {key:"trackkit", rmv:true, tag:"Done for you", name:"Which Post Made Me Money?", text:"A ready-made Google Sheet. Log a sale in 30 seconds and see what you kept and which post brought the sale.", price:"BBD $18 (US$9)", pay:"https://checkout.dodopayments.com/buy/pdt_0NsPKdODS87GB3a2p9a5c?quantity=1"},
@@ -211,7 +230,7 @@ document.getElementById("getTitle").textContent = mine ? mine.name : "Your freeb
 var RELATED = {reel:"reelkit", email:"emailkit", track:"trackkit"};
 var GROUPS = [
   {name:"Done for you", sub:"Skip the work: it's already written for you.", test:function(it){ return it.tag === "Done for you" || it.tag === "Guide"; }},
-  {name:"30-day challenges", sub:"One action a day, with prompts and templates.", test:function(it){ return it.tag === "30-day challenge"; }},
+  {name:"30-day challenges", sub:"One action a day, with prompts and templates.", pick:true, test:function(it){ return it.tag === "30-day challenge"; }},
   {name:"More free guides", sub:"Tap one to get it free.", test:function(it){ return /^Free/.test(it.tag); }},
   {name:"Online courses", sub:"Learn a beauty skill from your phone.", test:function(it){ return it.tag === "Online course"; }},
   {name:"Apps", sub:"Tools we built for Bajan small businesses.", test:function(it){ return it.tag === "App"; }},
@@ -227,11 +246,14 @@ GROUPS.forEach(function(gr){
   var h = document.createElement("h3"); h.className = "group"; h.textContent = gr.name;
   if (gr.sub){ var sm = document.createElement("small"); sm.textContent = gr.sub; h.appendChild(sm); }
   holder.appendChild(h);
+  if (gr.pick){ var pk = document.createElement("div"); pk.className = "pick";
+    pk.innerHTML = '<b>Which one is for you?</b><p>Don\'t know how to create your digital product yet? Add on our free guide, <a href="?g=digital">Make your first digital product</a>, then start the 1K Month.</p><p>Already dipped your feet in and want to elevate? The 5K Month is for you.</p>';
+    holder.appendChild(pk); }
   var list = document.createElement("div"); list.className = "items"; holder.appendChild(list);
   items.forEach(function(it){
     it._done = true;
     var el = document.createElement("article");
-    el.className = "item" + (items.length % 2 && it === items[0] ? " wide" : "");
+    el.className = "item" + (it.wide || (items.length % 2 && it === items[0]) ? " wide" : "");
     var paid = !!it.pay || !!it.soon;
     el.innerHTML = '<span class="tag' + (paid ? ' paid' : '') + '"></span><h3></h3><p class="txt"></p><span class="spacer"></span>' +
       (paid ? '<p class="price"></p><a class="pay" target="_blank" rel="noopener"><span></span><span class="arrow" aria-hidden="true">→</span></a>'
@@ -239,6 +261,11 @@ GROUPS.forEach(function(gr){
     el.querySelector(".tag").textContent = it.key === rel ? "Matches your guide" : it.tag;
     el.querySelector("h3").textContent = it.name;
     el.querySelector(".txt").textContent = it.text;
+    if (it.inside){ var dt = document.createElement("details"); dt.className = "inside";
+      dt.innerHTML = '<summary>What\'s inside? What\'s NOT inside?</summary><h4>What\'s inside</h4><ul class="yes"></ul><h4>What\'s NOT inside</h4><ul class="no"></ul>';
+      it.inside.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; dt.querySelector(".yes").appendChild(li); });
+      it.notin.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; dt.querySelector(".no").appendChild(li); });
+      el.querySelector(".txt").insertAdjacentElement("afterend", dt); }
     if (paid){
       var pr = el.querySelector(".price");
       var m = /^(US\$\d+) early price until (.+?) \(then (US\$\d+)\)$/.exec(it.price || "");
