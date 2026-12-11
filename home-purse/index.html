@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Purse</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home Purse">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:only light;
+  --cream:#FFF8EC; --card:#FFFFFF; --blue:#00267F; --gold:#FFC72C; --coral:#FF6F59; --green:#1E7F4F;
+  --ink:#1B2140; --soft:#5B6280; --line:#EADFC8; --tint:#FFF1D2;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#FFF8EC !important;color:#1B2140 !important;forced-color-adjust:none}
+body{font-family:Quicksand,system-ui,sans-serif;font-weight:600;font-size:16px;line-height:1.4;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;color:var(--blue);margin:0;line-height:1.15}
+h1{font-size:28px;font-weight:800}
+h2{font-size:21px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+button,input,select,textarea{font:inherit;color:var(--ink);background:#fff}
+a{color:var(--blue)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 4px;max-width:560px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-family:Fraunces,serif;font-weight:800;color:var(--blue);font-size:18px}
+.brand img{width:30px;height:30px;border-radius:9px}
+.iconbtn{border:0;background:#fff;border:1.5px solid var(--line);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;font-size:18px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.hero{background:var(--blue);color:#fff;border:0}
+.hero h2,.hero h3{color:#fff}
+.hero .big{font-family:Fraunces,serif;font-weight:800;font-size:38px;color:var(--gold);line-height:1.05;margin:4px 0}
+.hero .muted{color:#C9D3F2}
+.muted{color:var(--soft);font-size:14px}
+.tiny{font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stack>*+*{margin-top:10px}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--tint);color:var(--blue);font-weight:700;white-space:nowrap}
+.pill.coral{background:#FFE3DD;color:#B83A26}
+.pill.green{background:#DDF2E6;color:var(--green)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:48px}
+.btn.gold{background:var(--gold);color:var(--blue)}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--line)}
+.btn.small{padding:8px 12px;min-height:38px;font-size:14px;border-radius:11px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.quick button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:12px 6px;cursor:pointer;font-weight:700;color:var(--blue);font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.quick button span{font-size:22px}
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #F2EAD9}
+.item:first-child{border-top:0}
+.item .ic{width:38px;height:38px;border-radius:12px;background:var(--tint);display:grid;place-items:center;font-size:18px;flex:none}
+.item .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;white-space:nowrap}
+.amt.in{color:var(--green)}
+.amt.out{color:var(--ink)}
+.amt.owe{color:#B83A26}
+.tap{cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav a{flex:1;text-align:center;text-decoration:none;color:var(--soft);font-size:12px;font-weight:700;padding:4px 0;border-radius:12px}
+.nav a span{display:block;font-size:21px;line-height:1.2}
+.nav a.on{color:var(--blue);background:var(--tint)}
+.tabs{display:flex;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px;margin:12px 0}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;color:var(--soft);cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+label.f{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
+.fld{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:#fff;color:var(--ink)}
+.fld:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+textarea.fld{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700;cursor:pointer;color:var(--soft)}
+.seg button.on{border-color:var(--blue);color:var(--blue);background:var(--tint)}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,16,40,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cream);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#DCCFB4;margin:-6px auto 12px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center}
+.bar{height:10px;border-radius:9px;background:#F2EAD9;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.bar.blue i{background:var(--blue)}
+.example{opacity:.45;pointer-events:none;user-select:none;position:relative}
+.example .tag{display:inline-block;margin-bottom:8px;background:var(--ink);color:#fff;font-size:11px;padding:3px 8px;border-radius:8px;opacity:.9}
+.center{text-align:center}
+.lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:440px;margin:0 auto;padding:24px 18px}
+.lock .logo{width:72px;height:72px;border-radius:20px;margin:0 auto 14px;display:block}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px;margin:14px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{background:#fff;color:#1B2140;border:1.5px solid var(--line)}
+.note{background:var(--tint);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink)}
+.note.coral{background:#FFE3DD}
+.chk{display:flex;align-items:center;gap:10px}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.ocr-row{display:grid;grid-template-columns:26px 1fr 84px;gap:6px;align-items:center;margin:6px 0}
+.ocr-row .fld{padding:9px}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none !important}
+.sp{height:8px}
+.cat-row{margin:8px 0}
+.empty{padding:6px 0;color:var(--soft);font-size:14.5px}
+@media (min-width:700px){ .wrap{padding-top:20px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav hide" id="nav">
+  <a href="#home" data-v="home"><span>🏠</span>Home</a>
+  <a href="#money" data-v="money"><span>💳</span>Money</a>
+  <a href="#bills" data-v="bills"><span>📅</span>Bills</a>
+  <a href="#food" data-v="food"><span>🛒</span>Food</a>
+  <a href="#plan" data-v="plan"><span>🎯</span>Plan</a>
+</nav>
+<script>
+'use strict';
+/* =====================================================================
+   Home Purse: a private family money app.
+   Privacy: everything you type is locked (AES-256) on your phone with your
+   family secret before it leaves the phone. The server only stores locked
+   data it cannot read. Bills are read on the phone, never uploaded.
+   ===================================================================== */
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const uid12 = (n = 12) => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += A[x % A.length]; return s; };
+const newId = () => Date.now().toString(36) + uid12(6).toLowerCase();
+const today = () => ymd(new Date());
+function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function parseYmd(s){ const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); }
+function addDays(s, n){ const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); }
+function daysBetween(a, b){ return Math.round((parseYmd(b) - parseYmd(a)) / 864e5); }
+function niceDate(s){ if (!s) return ''; const n = daysBetween(today(), s); if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday';
+  return parseYmd(s).toLocaleDateString('en-GB', { weekday: Math.abs(n) < 7 ? 'short' : undefined, day:'numeric', month:'short' }); }
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+function money(n, opts = {}){
+  const v = round2(n); const sign = v < 0 ? '−' : (opts.plus && v > 0 ? '+' : '');
+  return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+const num = v => { const x = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(x) ? x : 0; };
+function toast(m){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+const titleCase = s => String(s).toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+const keyOf = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/* ---------- the family's data (only ever kept in memory once unlocked) ---------- */
+const COLS = ['accounts','tx','bills','loans','goals','pantry','prices','rules','set','meals'];
+const emptyVault = () => Object.fromEntries(COLS.map(c => [c, {}]));
+let V = emptyVault();
+const live = c => Object.values(V[c] || {}).filter(x => !x.del);
+const getSet = (k, d) => (V.set[k] && !V.set[k].del) ? V.set[k].v : d;
+function putSet(k, v){ V.set[k] = { id: k, v, u: Date.now() }; changed('main'); }
+function put(col, item){ item.u = Date.now(); V[col][item.id] = item; changed(col === 'tx' ? txPart(item.date) : 'main'); return item; }
+function del(col, id){ const it = V[col][id]; if (!it) return; put(col, { id, del: 1, date: it.date }); }
+const txPart = d => 'tx-' + String(d || today()).slice(0, 4);
+
+/* ---------- categories ---------- */
+const CATS = {
+  'Groceries':'🛒','Eating out':'🍗','Bills & utilities':'💡','Phone & internet':'📱','Transport & fuel':'⛽','Kids & school':'🎒',
+  'Health':'💊','Home':'🏠','Shopping':'🛍️','Church & giving':'🙏','Fun':'🎉','Loan payment':'🏦','Savings':'🐷','Income':'💰','Transfer':'🔁','Other':'🔸'
+};
+const CAT_WORDS = [
+  ['Groceries', 'massy|popular|pricesmart|price smart|jordans|carlton|trimart|super centre|supercentre|emerald city|rick|food|grocer|mini mart|minimart|supermarket|market|bakery|butcher'],
+  ['Eating out', 'chefette|kfc|burger|pizza|subway|restaurant|cafe|café|bar |rotisserie|chicken barn|cuz|lime|starbucks|domino|tim horton'],
+  ['Bills & utilities', 'bl&p|blp|light & power|light and power|bwa|water authority|emera|insurance|sagicor|land tax|rent|mortgage'],
+  ['Phone & internet', 'flow|digicel|cable|internet|netflix|spotify|apple\\.com|google'],
+  ['Transport & fuel', 'rubis|sol |esso|texaco|gas station|fuel|petrol|transport board|bus|uber|taxi|parking|licensing'],
+  ['Kids & school', 'school|tuition|uniform|daycare|nursery|book'],
+  ['Health', 'pharmacy|drug mart|knights|collins|clinic|doctor|dental|hospital|lab|optical'],
+  ['Home', 'courts|singer|ace hardware|hardware|furniture|cleaning'],
+  ['Shopping', 'cave shepherd|amazon|shein|temu|boutique|mall|store|shop'],
+  ['Church & giving', 'church|tithe|offering|donation'],
+  ['Loan payment', 'loan|credit union|repayment|card payment'],
+  ['Income', 'salary|payroll|wages|deposit from|transfer from|received'],
+];
+function guessCat(text, isIn){
+  const k = keyOf(text); const learned = V.rules[merchantKey(text)];
+  if (learned && !learned.del) return learned.cat;
+  for (const [c, words] of CAT_WORDS) if (new RegExp(words, 'i').test(' ' + text + ' ')) { if (c === 'Income' && !isIn) continue; return c; }
+  return isIn ? 'Income' : 'Other';
+}
+const merchantKey = t => keyOf(t).replace(/\d+/g, '').split(' ').filter(w => w.length > 2).slice(0, 3).join(' ');
+function learnCat(note, cat){ const k = merchantKey(note); if (k) put('rules', { id: k, cat }); }
+
+/* ---------- accounts & balances ---------- */
+const KINDS = { chequing:['Everyday / chequing','💳'], savings:['Savings','🐷'], cash:['Cash','💵'], credit:['Credit card','🧾'], loan:['Loan','🏦'] };
+const owes = a => a.kind === 'credit' || a.kind === 'loan';
+function balance(a){
+  let b = num(a.start);
+  for (const t of live('tx')) {
+    if (t.acct === a.id) b += num(t.amt);
+    if (t.to === a.id) b -= num(t.amt);            // transfers: amt is negative on the "from" account
+  }
+  return round2(b);
+}
+// For credit cards and loans the balance is what you owe (shown as a positive number to pay back).
+const owing = a => round2(-balance(a));
+function totals(){
+  let have = 0, owe = 0, spend = 0;
+  for (const a of live('accounts')) {
+    if (owes(a)) owe += Math.max(0, owing(a)); else { have += balance(a); if (a.kind !== 'savings') spend += balance(a); }
+  }
+  for (const l of live('loans')) if (!l.acct) owe += num(l.bal);
+  return { have: round2(have), owe: round2(owe), spend: round2(spend) };
+}
+
+/* ---------- bills & paydays ---------- */
+const REPEATS = { once:'Once', weekly:'Every week', fortnightly:'Every 2 weeks', monthly:'Every month', yearly:'Every year' };
+function nextDate(d, r){
+  if (r === 'weekly') return addDays(d, 7);
+  if (r === 'fortnightly') return addDays(d, 14);
+  const x = parseYmd(d); const day = x.getDate();
+  if (r === 'monthly') { x.setDate(1); x.setMonth(x.getMonth()+1); x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth()+1, 0).getDate())); return ymd(x); }
+  if (r === 'yearly') { x.setFullYear(x.getFullYear()+1); return ymd(x); }
+  return null;
+}
+const perMonth = b => num(b.amt) * ({ weekly: 52/12, fortnightly: 26/12, monthly: 1, yearly: 1/12, once: 0 }[b.repeat] ?? 0);
+function payBill(b, onDate){
+  const date = onDate || b.due;
+  const isIn = b.kind === 'in';
+  put('tx', { id: 'b-' + b.id + '-' + b.due, date, amt: isIn ? num(b.amt) : -num(b.amt), acct: b.acct || firstAccount(), cat: b.cat || (isIn ? 'Income' : guessCat(b.name, false)), note: b.name, by: Me.uid });
+  const n = nextDate(b.due, b.repeat);
+  if (n) put('bills', Object.assign({}, b, { due: n })); else del('bills', b.id);
+}
+// Bills set to "comes out by itself" are recorded on their due date, on whichever family phone opens the app first.
+function autoRecord(){
+  let n = 0;
+  for (let guard = 0; guard < 60; guard++) {
+    const due = live('bills').filter(b => b.auto && b.due <= today());
+    if (!due.length) break;
+    for (const b of due) { if (V.tx['b-' + b.id + '-' + b.due]) { const nx = nextDate(b.due, b.repeat); nx ? put('bills', Object.assign({}, b, { due: nx })) : del('bills', b.id); } else { payBill(b); n++; } }
+  }
+  return n;
+}
+function nextPayday(){
+  const p = live('bills').filter(b => b.kind === 'in' && b.due >= today()).sort((a, b) => a.due.localeCompare(b.due))[0];
+  if (p) return p.due;
+  const d = new Date(); return ymd(new Date(d.getFullYear(), d.getMonth()+1, 0));
+}
+const firstAccount = () => (live('accounts').find(a => a.kind === 'chequing') || live('accounts')[0] || {}).id || '';
+
+/* ---------- plan: savings & loan suggestions ---------- */
+function monthIncome(){
+  const set = num(getSet('income', 0)); if (set > 0) return set;
+  const fromBills = live('bills').filter(b => b.kind === 'in').reduce((s, b) => s + perMonth(b), 0); if (fromBills > 0) return round2(fromBills);
+  const since = addDays(today(), -60);
+  return round2(live('tx').filter(t => t.date >= since && num(t.amt) > 0 && !t.to && t.cat === 'Income').reduce((s, t) => s + num(t.amt), 0) / 2);
+}
+function spendByCat(days = 30){
+  const since = addDays(today(), -days); const m = {};
+  for (const t of live('tx')) if (t.date >= since && num(t.amt) < 0 && !t.to && t.cat !== 'Transfer') m[t.cat || 'Other'] = (m[t.cat || 'Other'] || 0) - num(t.amt);
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+function allDebts(){
+  const d = live('loans').map(l => ({ name: l.name, bal: num(l.bal), apr: num(l.apr), min: num(l.min) }));
+  for (const a of live('accounts')) if (owes(a) && owing(a) > 0 && !live('loans').some(l => l.acct === a.id)) d.push({ name: a.name, bal: owing(a), apr: num(a.apr), min: num(a.min) || Math.max(25, owing(a) * 0.03) });
+  return d.filter(x => x.bal > 0);
+}
+function simulate(debts, extra, order){
+  let ds = debts.map(d => Object.assign({}, d)); let months = 0, interest = 0;
+  const sorter = order === 'snowball' ? (a, b) => a.bal - b.bal : (a, b) => b.apr - a.apr;
+  while (ds.some(d => d.bal > 0.01) && months < 600) {
+    months++;
+    let pool = extra;
+    for (const d of ds) if (d.bal > 0) { const i = d.bal * d.apr / 1200; interest += i; d.bal += i; }
+    for (const d of ds) if (d.bal > 0) { const p = Math.min(d.bal, d.min); d.bal -= p; if (d.bal <= 0.01) pool += d.min - p; }
+    for (const d of ds.filter(x => x.bal > 0.01).sort(sorter)) { const p = Math.min(d.bal, pool); d.bal -= p; pool -= p; if (pool <= 0) break; }
+    ds.forEach(d => { if (d.bal <= 0.01 && !d.doneAt) d.doneAt = months; });
+    pool = 0;
+  }
+  return { months, interest: round2(interest), order: ds.sort((a, b) => a.doneAt - b.doneAt).map(d => d.name) };
+}
+function plan(){
+  const income = monthIncome();
+  const debts = allDebts();
+  // Loan payments set up as bills are already counted in the minimums below.
+  const bills = round2(live('bills').filter(b => b.kind !== 'in' && !(debts.length && b.cat === 'Loan payment')).reduce((s, b) => s + perMonth(b), 0));
+  const mins = round2(debts.reduce((s, d) => s + d.min, 0));
+  const spending = round2(num(getSet('spendWeekly', 0)) * 52 / 12);
+  const left = round2(income - bills - mins - spending);
+  const goals = live('goals').filter(g => num(g.saved) < num(g.target));
+  const emergency = goals.find(g => /emergenc|rainy/i.test(g.name));
+  const cushion = round2(bills + mins + spending);
+  const out = { income, bills, mins, spending, left, steps: [], debts };
+  if (!income) { out.steps.push({ t: 'Add your paydays', d: 'Put your paydays in Bills (as money coming in) or type your monthly income here, and your plan will appear.' }); return out; }
+  if (left <= 0) {
+    const top = spendByCat(30).filter(([c]) => !['Bills & utilities','Loan payment','Savings'].includes(c)).slice(0, 3);
+    out.steps.push({ t: 'Money is tight this month', d: `After bills, loan minimums and your spending money you are ${money(-left)} short each month. Pay the minimums first so nothing goes late.` });
+    if (top.length) out.steps.push({ t: 'Where to trim', d: 'Your biggest spends in the last 30 days: ' + top.map(([c, v]) => `${c} ${money(v)}`).join(', ') + '. Cutting one of these a little closes the gap.' });
+    out.steps.push({ t: 'Lower your spending money for now', d: `Try a weekly spending amount of ${money(Math.max(0, (spending + left) * 12 / 52))} until things settle.` });
+    return out;
+  }
+  let pot = left; const alloc = [];
+  if (!emergency || num(emergency.saved) < cushion) {
+    const toE = round2(debts.length ? pot * 0.5 : pot * 0.6);
+    alloc.push({ to: emergency ? emergency.name : 'Emergency fund', amt: toE, why: `Builds a cushion of one month of bills and spending (${money(cushion)}), so a surprise never goes on a card.` });
+    pot -= toE;
+  }
+  for (const g of goals.filter(g => g !== emergency && g.by)) {
+    const months = Math.max(1, daysBetween(today(), g.by) / 30.4); const need = round2(Math.min(pot, (num(g.target) - num(g.saved)) / months));
+    if (need > 0) { alloc.push({ to: g.name, amt: need, why: `Reaches ${money(g.target)} by ${niceDate(g.by)}.` }); pot -= need; }
+  }
+  if (debts.length && pot > 0) {
+    const ava = simulate(debts, pot, 'avalanche'), snow = simulate(debts, pot, 'snowball'), none = simulate(debts, 0, 'avalanche');
+    const first = debts.slice().sort((a, b) => b.apr - a.apr)[0];
+    alloc.push({ to: 'Extra on ' + first.name, amt: round2(pot), why: `It has the highest interest (${first.apr}%), so every extra dollar here saves the most.` });
+    out.payoff = { ava, snow, none, extra: round2(pot) };
+    pot = 0;
+  }
+  if (pot > 0) alloc.push({ to: goals.find(g => g !== emergency)?.name || 'Savings', amt: round2(pot), why: 'Everything else is covered, so this grows your savings.' });
+  out.alloc = alloc;
+  return out;
+}
+
+/* ---------- meals: ideas from what you have ---------- */
+const STAPLES = ['salt','black pepper','oil','water','sugar'];
+const SYN = { 'chicken':['chicken','chkn','chick','thigh','drumstick','leg qtr','wings'], 'flying fish':['flying fish','flyingfish','fly fish'], 'salt fish':['salt fish','saltfish','salted cod','codfish'],
+  'fish':['fish','snapper','mahi','dolphin','tuna steak','kingfish','marlin','flying fish'], 'minced beef':['minced','mince','ground beef','grd beef'], 'pigeon peas':['pigeon peas','pigeon','gungo'],
+  'cheese':['cheese','cheddar','chs'], 'evaporated milk':['evaporated','evap','carnation'], 'milk':['milk'], 'egg':['egg','eggs'], 'flour':['flour'], 'rice':['rice'], 'macaroni':['macaroni','elbow'],
+  'spaghetti':['spaghetti'], 'pasta':['pasta','penne','spaghetti','macaroni','fusilli'], 'tuna':['tuna'], 'corned beef':['corned beef','corn beef','bully beef'], 'cornmeal':['cornmeal','corn meal','polenta'],
+  'okra':['okra','ochro'], 'onion':['onion','onions'], 'garlic':['garlic'], 'tomato':['tomato','tomatoes'], 'tomato paste':['tomato paste','paste','tom paste','ketchup'], 'carrot':['carrot'],
+  'potato':['potato','potatoes'], 'sweet potato':['sweet potato','sw potato','sweet pot'], 'pumpkin':['pumpkin'], 'cabbage':['cabbage'], 'bread':['bread','salt bread','loaf','bun'],
+  'butter':['butter','margarine','blue band'], 'baking powder':['baking powder','bkg powder'], 'split peas':['split peas','split pea'], 'lentils':['lentil'], 'oats':['oats','oatmeal','quaker'],
+  'banana':['banana','fig'], 'breadfruit':['breadfruit'], 'coconut milk':['coconut milk','coconut cream'], 'sweet pepper':['sweet pepper','bell pepper','sw pepper'], 'thyme':['thyme','herbs','seasoning'],
+  'bajan seasoning':['seasoning','bajan seasoning','green seasoning'], 'soy sauce':['soy sauce','soya'], 'mayonnaise':['mayo','mayonnaise'], 'frozen vegetables':['mixed veg','frozen veg','vegetables','peas & carrots'],
+  'brown sugar':['brown sugar','sugar'], 'cinnamon':['cinnamon','spice'], 'nutmeg':['nutmeg','spice'], 'ham':['ham'], 'sausage':['sausage','hot dog','wiener'], 'plantain':['plantain'], 'cucumber':['cucumber'], 'lettuce':['lettuce'] };
+const RECIPES = [
+  ['Cou-cou & flying fish','🐟',['cornmeal','okra','flying fish','onion','tomato','thyme'],'Steam the seasoned fish in a quick tomato and onion gravy. Boil sliced okra, stir in cornmeal slowly and turn until smooth and thick.'],
+  ['Macaroni pie','🧀',['macaroni','cheese','evaporated milk','egg','onion'],'Boil the macaroni. Mix with grated cheese, evaporated milk, egg and chopped onion, top with more cheese and bake until golden.'],
+  ['Rice & peas with stew chicken','🍗',['rice','pigeon peas','chicken','onion','garlic','thyme'],'Brown the seasoned chicken with a little sugar, add onion and garlic and stew. Cook the rice with the peas and thyme.'],
+  ['Pelau','🍲',['rice','chicken','pigeon peas','brown sugar','onion','carrot'],'Caramelise sugar in the pot, add the chicken, then the peas, carrot, onion, rice and water. Cover and cook until the rice is soft.'],
+  ['Fish cakes & bakes','🥯',['salt fish','flour','onion','baking powder','egg'],'Soak and flake the salt fish, mix with flour, onion, egg, baking powder and water to a thick batter and fry by spoonfuls. Bakes: flour, baking powder, a little sugar and butter, fried.'],
+  ['Saltfish buljol','🥗',['salt fish','tomato','onion','sweet pepper'],'Soak and flake the salt fish, then toss with chopped tomato, onion and sweet pepper and a little oil. Lovely with bread or bakes.'],
+  ['Chicken soup with dumplings','🥣',['chicken','flour','carrot','potato','pumpkin','onion'],'Boil the chicken with the vegetables and thyme. Knead flour and water into dumplings and drop them in for the last 15 minutes.'],
+  ['Split pea soup','🥣',['split peas','pumpkin','carrot','sweet potato','onion','flour'],'Boil the split peas until soft, add the chopped vegetables and onion, then flour dumplings, and simmer until thick.'],
+  ['Bajan fried chicken','🍗',['chicken','flour','egg','bajan seasoning'],'Season the chicken well, dip in egg then seasoned flour, and fry until deep golden and cooked through.'],
+  ['Corned beef & rice','🍚',['corned beef','onion','tomato','rice'],'Fry onion and tomato, stir in the corned beef and a splash of water, and serve on rice.'],
+  ['Chicken fried rice','🍳',['rice','chicken','egg','onion','soy sauce'],'Use cold cooked rice. Fry diced chicken and onion, push aside, scramble the egg, add the rice and soy sauce and toss hot.'],
+  ['Spaghetti & mince','🍝',['spaghetti','minced beef','tomato paste','onion','garlic'],'Brown the mince with onion and garlic, add tomato paste and water and simmer. Toss with the boiled spaghetti.'],
+  ['Tuna pasta','🍝',['pasta','tuna','onion','cheese'],'Boil the pasta, then mix with tuna, a little fried onion and cheese. Add mayo or a splash of milk to make it creamy.'],
+  ['Egg & cheese sandwiches','🥪',['bread','egg','cheese'],'Scramble or fry the eggs, add cheese while hot, and fill the bread.'],
+  ['Cutters','🥪',['bread','ham','cheese'],'Salt bread with ham and cheese, a little butter and pepper sauce if you like.'],
+  ['Fish & coleslaw','🐟',['fish','cabbage','carrot','mayonnaise'],'Season and fry or grill the fish. Shred cabbage and carrot and mix with mayo for the slaw.'],
+  ['Lentil stew','🍛',['lentils','onion','carrot','tomato','garlic'],'Fry onion and garlic, add the lentils, carrot, tomato and water, and simmer until soft and thick. Serve with rice or bread.'],
+  ['Breadfruit & saltfish','🍈',['breadfruit','salt fish','onion','tomato'],'Boil or roast the breadfruit. Sauté the flaked salt fish with onion and tomato and serve on top.'],
+  ['Sweet potato pie','🍠',['sweet potato','butter','milk','cheese'],'Boil and mash the sweet potato with butter and milk, top with cheese and bake until golden.'],
+  ['Pumpkin fritters','🎃',['pumpkin','flour','egg','cinnamon'],'Mash boiled pumpkin with flour, egg, a little sugar and cinnamon, then fry spoonfuls until golden.'],
+  ['Banana bread','🍌',['banana','flour','egg','butter','baking powder'],'Mash ripe bananas, mix with melted butter, egg, sugar, flour and baking powder, and bake about 50 minutes.'],
+  ['Oats porridge','🥣',['oats','milk','cinnamon'],'Cook the oats in milk and water with a pinch of salt, sweeten and add cinnamon.'],
+  ['Cornmeal porridge','🥣',['cornmeal','milk','nutmeg'],'Whisk cornmeal into simmering milk and water, stir until smooth and thick, and sweeten with a little nutmeg.'],
+  ['Sausage & rice','🌭',['sausage','rice','onion','frozen vegetables'],'Fry sliced sausage with onion, add the mixed vegetables, then toss with the cooked rice.'],
+  ['Fried plantain & eggs','🍳',['plantain','egg','onion'],'Fry slices of ripe plantain until caramel brown, and scramble the eggs with onion.'],
+];
+function haveIng(ing, names){
+  const words = SYN[ing] || [ing];
+  return names.some(n => words.some(w => (' ' + n + ' ').includes(' ' + w) || n.includes(w)));
+}
+function allMeals(){
+  return live('meals').map(m => ({ id: m.id, name: m.name, ic: '⭐', ings: m.ings || [], how: m.how || '', ours: true }))
+    .concat(RECIPES.map(([name, ic, ings, how]) => ({ name, ic, ings, how })));
+}
+function mealIdeas(have){
+  const names = (have || live('pantry').map(p => p.name)).map(keyOf).filter(Boolean).concat(STAPLES);
+  return allMeals().filter(m => m.ings.length).map(({ id, name, ic, ings, how, ours }) => {
+    const missing = ings.filter(i => !haveIng(i, names));
+    const cost = missing.reduce((s, i) => s + (priceFor(i) || 0), 0);
+    return { id, name, ic, ings, how, ours, missing, cost, score: (ings.length - missing.length) / ings.length };
+  }).filter(r => r.score >= 0.5).sort((a, b) => a.missing.length - b.missing.length || (b.ours ? 1 : 0) - (a.ours ? 1 : 0) || b.score - a.score);
+}
+
+/* ---------- supermarket prices ---------- */
+function priceFor(word){
+  const words = SYN[word] || [word]; let best = null;
+  for (const p of live('prices')) if (words.some(w => keyOf(p.name).includes(w))) { const last = p.hist[p.hist.length - 1]; if (last && (best === null || last.p < best)) best = last.p; }
+  return best;
+}
+function addPrice(name, p, store, date){
+  const id = keyOf(name).slice(0, 60); if (!id || !(p > 0)) return;
+  const cur = V.prices[id] && !V.prices[id].del ? V.prices[id] : { id, name: titleCase(name), hist: [] };
+  const hist = cur.hist.filter(h => !(h.date === date && h.store === store && h.p === p)).concat([{ p: round2(p), store: store || '', date: date || today() }]).sort((a, b) => a.date.localeCompare(b.date)).slice(-20);
+  put('prices', Object.assign({}, cur, { hist }));
+}
+const STORES = ['Massy','PriceSmart','Popular','Jordans','Carlton','Trimart','Super Centre','Emerald City','Rick\'s','Cave Shepherd','Knights','Collins','Courts'];
+const SKIP_LINE = /total|sub ?tot|tax|vat|cash|change|visa|master|debit|credit|tender|balance|amount due|savings|you saved|points|card|auth|approval|ref|thank|receipt|invoice|tel|phone|cashier|register|item count|items|qty/i;
+function readBill(text){
+  const lines = text.split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  let store = ''; for (const l of lines.slice(0, 6)) { const s = STORES.find(s => l.toLowerCase().includes(s.toLowerCase().replace("'", ''))); if (s) { store = s; break; } }
+  if (!store && lines[0]) store = titleCase(lines[0].replace(/[^A-Za-z '&]/g, '').trim()).slice(0, 30);
+  let total = 0; const items = [];
+  for (const l of lines) {
+    const m = l.match(/^(.*?[A-Za-z].*?)\s+\$?\s?(-?\d{1,4}[.,]\d{2})\s*[A-Z*]{0,2}$/);
+    if (!m) continue;
+    const price = num(m[2].replace(',', '.'));
+    if (/^\s*(grand )?total/i.test(m[1]) || /\btotal\b/i.test(m[1]) && !/sub/i.test(m[1])) { total = Math.max(total, price); continue; }
+    if (SKIP_LINE.test(m[1]) || price <= 0) continue;
+    let name = m[1].replace(/^[\d\s#*@x.-]+/, '').replace(/\b\d+(\.\d+)?\s?(@|x)\s?\d*[.,]?\d*\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+    if (name.length < 2) continue;
+    items.push({ name: titleCase(name).slice(0, 40), price, keep: true });
+  }
+  if (!total) total = round2(items.reduce((s, i) => s + i.price, 0));
+  return { store, total, items };
+}
+
+/* ---------- bank alerts & statements ---------- */
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function findDate(s){
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  m = s.match(/\b(\d{1,2})[\s\-]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,\-]*(\d{2,4})?/i);
+  if (m) { const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : String(new Date().getFullYear()); return `${y}-${String(MONTHS.indexOf(m[2].toLowerCase())+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  m = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:,?\s+(\d{4}))?/i);
+  if (m) return `${m[3] || new Date().getFullYear()}-${String(MONTHS.indexOf(m[1].toLowerCase())+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  return today();
+}
+function readAlerts(text){
+  const chunks = text.split(/\n\s*\n|(?=\n?(?:your|you|alert|transaction|purchase|debit|credit|withdrawal|deposit)\b)/i).map(s => s.trim()).filter(s => /\d+[.,]\d{2}/.test(s));
+  return chunks.map(c => {
+    const am = c.match(/(?:BBD|BDS|BB\$|USD|US\$|\$)\s?\$?\s?([\d,]+\.\d{2})/i) || c.match(/([\d,]+\.\d{2})/);
+    const amt = am ? num(am[1].replace(/,/g, '')) : 0;
+    const isIn = /credit(ed)?\b|deposit|received|salary|refund|incoming|paid (in|to you)/i.test(c) && !/credit card/i.test(c) && !/debit/i.test(c);
+    const last4 = (c.match(/(?:ending(?: in)?|x{2,}|\*{2,}|acct\.?|account|card)\s*(?:no\.?\s*)?[x*]*(\d{4})\b/i) || [])[1] || '';
+    let who = (c.match(/\b(?:at|to|from|merchant:?)\s+([A-Z0-9][A-Za-z0-9&'.\- ]{2,40}?)(?=\s+(?:on|for|using|with|at|ref|card|was|has)\b|[.,;\n]|$)/) || [])[1] || '';
+    if (!who) who = isIn ? 'Money in' : 'Card purchase';
+    const acct = live('accounts').find(a => last4 && String(a.last4 || '') === last4);
+    return { date: findDate(c), amt: isIn ? amt : -amt, note: titleCase(who.trim()), acct: acct ? acct.id : '', last4, cat: guessCat(who, isIn), keep: amt > 0 };
+  }).filter(x => x.amt);
+}
+function parseCSV(text){
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i+1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === ',' || c === ';' || c === '\t') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(f); if (row.some(x => x.trim())) rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  row.push(f); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+function readStatement(text){
+  const rows = parseCSV(text); if (rows.length < 2) return [];
+  const hi = rows.findIndex(r => r.some(c => /date/i.test(c))); if (hi < 0) return [];
+  const h = rows[hi].map(c => c.toLowerCase().trim());
+  const col = re => h.findIndex(c => re.test(c));
+  const cD = col(/date/), cDesc = col(/desc|detail|narr|memo|payee|particular|transaction/), cAmt = col(/^amount|amount$/), cOut = col(/debit|withdraw|money out|paid out/), cIn = col(/credit|deposit|money in|paid in/);
+  return rows.slice(hi + 1).map(r => {
+    let amt = cAmt >= 0 ? num(r[cAmt]) : num(r[cIn]) - num(r[cOut]);
+    if (cAmt >= 0 && /\(.*\)|dr\b/i.test(r[cAmt])) amt = -Math.abs(amt);
+    const note = titleCase((r[cDesc] || '').trim()).slice(0, 60);
+    return { date: findDate(r[cD] || ''), amt: round2(amt), note: note || 'Transaction', cat: guessCat(note, amt > 0), keep: true };
+  }).filter(x => x.amt);
+}
+const isDup = t => live('tx').some(x => x.date === t.date && round2(x.amt) === round2(t.amt) && keyOf(x.note).slice(0, 12) === keyOf(t.note).slice(0, 12));
+
+/* =====================================================================
+   Lock & sync: Firebase sign-in (Google or email) + family vault
+   ===================================================================== */
+const FB_CONFIG = { apiKey: 'AIzaSyD3vNFUSjJD_Y7SnmRr7zrYreJSJR-4Ll0', authDomain: location.hostname === 'shopbajanbb.com' ? 'shopbajanbb.com' : 'study-pocket-group.firebaseapp.com', projectId: 'study-pocket-group',
+  storageBucket: 'study-pocket-group.firebasestorage.app', messagingSenderId: '1042856315141', appId: '1:1042856315141:web:d6a284c57b8a1426fc0f6c' };
+const F = { ready: null };
+const Me = { uid: '', name: '', email: '' };
+const Home = { id: '', doc: null, key: null, unsubs: [], dirty: new Set(), timer: null, raw: {} };
+async function fb(){
+  if (F.ready) return F.ready;
+  F.ready = (async () => {
+    const base = new URL('lib/fb/', location.href).href;
+    const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+    const a = app.initializeApp(FB_CONFIG, 'home-purse');
+    const au = auth.getAuth(a);
+    await auth.setPersistence(au, auth.browserLocalPersistence).catch(() => {});
+    const db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache() });
+    Object.assign(F, { app, auth, fs, au, db });
+    return F;
+  })();
+  return F.ready;
+}
+/* --- encryption (AES-GCM 256, key made from the family secret with PBKDF2 600,000 rounds) --- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function makeKey(secret, saltB64){
+  const base = await crypto.subtle.importKey('raw', enc.encode(secret.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lock(obj, key){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function unlock(box, key){ const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct)); return JSON.parse(dec.decode(pt)); }
+/* --- the key is kept on this phone only (it can't be copied out), unless "ask every time" is on --- */
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('home-purse', 1); r.onupgradeneeded = () => r.result.createObjectStore('keys'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function keyStore(op, id, val){
+  const db = await idb();
+  return new Promise((res, rej) => { const tx = db.transaction('keys', op === 'get' ? 'readonly' : 'readwrite'); const s = tx.objectStore('keys');
+    const r = op === 'get' ? s.get(id) : op === 'put' ? s.put(val, id) : op === 'clear' ? s.clear() : s.delete(id); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+const askEveryTime = () => localStorage.getItem('hp-ask') === '1';
+
+/* --- sign in --- */
+function authMsg(e){
+  const c = e?.code || ''; console.warn(e);
+  return { 'auth/popup-closed-by-user': 'Sign-in closed', 'auth/cancelled-popup-request': 'Sign-in closed', 'auth/network-request-failed': 'You’re offline. Try again when you’re connected.',
+    'auth/invalid-credential': 'That email or password doesn’t match', 'auth/wrong-password': 'That email or password doesn’t match', 'auth/user-not-found': 'No account with that email yet. Tap Create account.',
+    'auth/invalid-email': 'Check the email address', 'auth/weak-password': 'Use at least 8 characters for the password', 'auth/email-already-in-use': 'That email already has an account. Tap Sign in.',
+    'auth/too-many-requests': 'Too many tries. Wait a minute and try again.' }[c] || 'Couldn’t sign in. Try again.';
+}
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isPhone = () => /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+async function signInGoogle(){
+  try {
+    const { auth, au } = await fb(); const p = new auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    if (isPhone() || standalone()) { localStorage.setItem('hp-redirect', '1'); return auth.signInWithRedirect(au, p); }
+    try { await auth.signInWithPopup(au, p); } catch (e) { if (e.code === 'auth/popup-blocked') { localStorage.setItem('hp-redirect', '1'); return auth.signInWithRedirect(au, p); } throw e; }
+  } catch (e) { toast(authMsg(e)); }
+}
+async function signInEmail(email, pass, create){
+  if (create && pass.length < 8) return toast('Use at least 8 characters for the password');
+  try { const { auth, au } = await fb(); create ? await auth.createUserWithEmailAndPassword(au, email, pass) : await auth.signInWithEmailAndPassword(au, email, pass); }
+  catch (e) { toast(authMsg(e)); }
+}
+async function resetPass(email){ if (!email) return toast('Type your email first'); try { const { auth, au } = await fb(); await auth.sendPasswordResetEmail(au, email); toast('Check your email for a reset link'); } catch (e) { toast(authMsg(e)); } }
+async function signOut(){
+  await flush().catch(() => {}); closeHome(); await keyStore('clear').catch(() => {});
+  const { auth, au } = await fb(); await auth.signOut(au); location.hash = ''; boot();
+}
+
+/* --- family home --- */
+function closeHome(){ Home.unsubs.forEach(u => u()); Object.assign(Home, { id: '', doc: null, key: null, unsubs: [], dirty: new Set(), raw: {} }); V = emptyVault(); }
+async function createHome(name, secret){
+  const { fs, db } = await fb();
+  const hid = uid12(10); const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const key = await makeKey(secret, salt);
+  const check = await lock({ ok: 'home-purse' }, key);
+  await fs.setDoc(fs.doc(db, 'hp_homes', hid), { owner: Me.uid, members: [Me.uid], salt, check, created: fs.serverTimestamp() });
+  await fs.setDoc(fs.doc(db, 'hp_users', Me.uid), { home: hid });
+  await openHome(hid, key);
+  putSet('name:' + Me.uid, name || Me.name || 'Me'); putSet('family', name ? name.split(' ')[0] + '’s family' : 'Our family');
+  await flush();
+}
+async function joinHome(code){
+  const m = String(code).trim().toUpperCase().replace(/\s/g, '').match(/^([A-Z0-9]{10})-?([A-Z0-9]{12})$/);
+  if (!m) throw new Error('code');
+  const { fs, db } = await fb();
+  await fs.updateDoc(fs.doc(db, 'hp_homes', m[1]), { members: fs.arrayUnion(Me.uid), joinToken: m[2] });
+  await fs.deleteDoc(fs.doc(db, 'hp_homes', m[1], 'invites', m[2])).catch(() => {});
+  await fs.setDoc(fs.doc(db, 'hp_users', Me.uid), { home: m[1] });
+  return m[1];
+}
+async function tryUnlock(hid, secret){
+  const { fs, db } = await fb();
+  const snap = await fs.getDoc(fs.doc(db, 'hp_homes', hid)); const d = snap.data(); if (!d) throw new Error('nohome');
+  const key = await makeKey(secret, d.salt);
+  try { await unlock(d.check, key); } catch (e) { throw new Error('secret'); }
+  return key;
+}
+async function openHome(hid, key){
+  const { fs, db } = await fb();
+  Home.id = hid; Home.key = key;
+  if (!askEveryTime()) await keyStore('put', hid, key).catch(() => {});
+  else await keyStore('delete', hid).catch(() => {});
+  Home.unsubs.push(fs.onSnapshot(fs.doc(db, 'hp_homes', hid), s => { Home.doc = s.data() || null; if (!Home.doc || !Home.doc.members.includes(Me.uid)) { /* removed from family */ } }));
+  const first = new Promise(res => {
+    let got = false;
+    Home.unsubs.push(fs.onSnapshot(fs.collection(db, 'hp_homes', hid, 'vault'), async q => {
+      for (const ch of q.docChanges()) {
+        if (ch.type === 'removed') continue;
+        const d = ch.doc.data(); if (!d || !d.ct) continue;
+        if (Home.raw[ch.doc.id] === d.ct) continue; Home.raw[ch.doc.id] = d.ct;
+        try { mergeIn(await unlock(d, Home.key), ch.doc.id); } catch (e) { console.warn('could not open part', ch.doc.id, e); }
+      }
+      if (!got) { got = true; res(); } else if (!sheetOpen()) route();
+    }, e => { console.warn(e); if (!got) { got = true; res(); } }));
+  });
+  await first;
+}
+// Merge two copies: for every item the newest change wins. Deleted items are remembered so they stay deleted.
+function mergeIn(remote, part){
+  let mineNewer = false;
+  for (const c of COLS) {
+    const r = remote[c] || {};
+    for (const [id, it] of Object.entries(r)) { const l = V[c][id]; if (!l || (it.u || 0) > (l.u || 0)) V[c][id] = it; }
+    for (const [id, it] of Object.entries(V[c])) {
+      const inPart = c === 'tx' ? txPart(it.date) === part : part === 'main';
+      if (inPart && (!r[id] || (it.u || 0) > (r[id].u || 0))) mineNewer = true;
+    }
+  }
+  if (mineNewer) changed(part);
+}
+function partData(part){
+  const o = {};
+  if (part === 'main') for (const c of COLS) { if (c !== 'tx') o[c] = V[c]; }
+  else o.tx = Object.fromEntries(Object.entries(V.tx).filter(([, t]) => txPart(t.date) === part));
+  return o;
+}
+function changed(part){ Home.dirty.add(part); clearTimeout(Home.timer); Home.timer = setTimeout(flush, 900); }
+async function flush(){
+  clearTimeout(Home.timer);
+  if (!Home.id || !Home.key) return;
+  const { fs, db } = await fb();
+  const parts = [...Home.dirty]; Home.dirty.clear();
+  for (const p of parts) {
+    try { const box = await lock(partData(p), Home.key); Home.raw[p] = box.ct; await fs.setDoc(fs.doc(db, 'hp_homes', Home.id, 'vault', p), Object.assign(box, { at: Date.now(), by: Me.uid })); }
+    catch (e) { console.warn(e); Home.dirty.add(p); }
+  }
+}
+addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+async function makeInvite(){
+  const { fs, db } = await fb(); const token = uid12(12);
+  await fs.setDoc(fs.doc(db, 'hp_homes', Home.id, 'invites', token), { exp: fs.Timestamp.fromMillis(Date.now() + 2 * 864e5), by: Me.uid });
+  return Home.id + '-' + token;
+}
+
+/* =====================================================================
+   Screens
+   ===================================================================== */
+const app = $('#app');
+const nav = $('#nav');
+const sheetOpen = () => !!$('.sheet-bg');
+const myName = () => getSet('name:' + Me.uid, Me.name || '') || '';
+const nameOf = u => getSet('name:' + u, '') || 'Family';
+function greet(){ const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function topBar(){
+  return `<div class="top"><div class="brand"><img src="icons/icon-192.png" alt="">Home Purse</div>
+  <div class="row"><button class="iconbtn" onclick="Lock()" aria-label="Lock">🔒</button><a class="iconbtn" href="#settings" aria-label="Settings" style="text-decoration:none">⚙️</a></div></div>`;
+}
+function show(html, view){
+  app.innerHTML = topBar() + `<main class="wrap">${html}</main>`;
+  nav.classList.remove('hide');
+  nav.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+}
+function screen(html){ nav.classList.add('hide'); app.innerHTML = `<div class="lock">${html}</div>`; }
+const exampleTag = '<span class="tag">Example only</span>';
+
+function route(){
+  if (!Home.key) return;
+  const [v, arg] = (location.hash.slice(1) || 'home').split('/');
+  ({ home: vHome, money: vMoney, account: vAccount, bills: vBills, food: vFood, plan: vPlan, settings: vSettings }[v] || vHome)(arg);
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', () => { closeSheet(); route(); });
+
+function txRow(t){
+  const a = V.accounts[t.acct]; const to = t.to && V.accounts[t.to];
+  const isIn = num(t.amt) > 0 && !t.to;
+  return `<li class="item tap" onclick="EditTx('${t.id}')"><div class="ic">${CATS[t.to ? 'Transfer' : t.cat] || '🔸'}</div>
+    <div class="grow"><div class="t">${esc(t.note || t.cat)}</div><div class="muted tiny">${niceDate(t.date)} · ${esc(to ? (a?.name || '') + ' → ' + to.name : (a?.name || 'No account'))}${t.by && Object.keys(Home.doc?.members || []).length && t.by !== Me.uid ? ' · ' + esc(nameOf(t.by)) : ''}</div></div>
+    <div class="amt ${t.to ? 'out' : isIn ? 'in' : 'out'}">${t.to ? money(-t.amt) : money(t.amt, { plus: true })}</div></li>`;
+}
+function billRow(b, withPay = true){
+  const n = daysBetween(today(), b.due); const late = n < 0;
+  return `<li class="item"><div class="ic">${b.kind === 'in' ? '💰' : (CATS[b.cat] || '📅')}</div>
+    <div class="grow tap" onclick="EditBill('${b.id}')"><div class="t">${esc(b.name)}</div><div class="muted tiny">${late ? '<span class="pill coral">Late</span> ' : ''}${niceDate(b.due)} · ${REPEATS[b.repeat] || ''}${b.auto ? ' · automatic' : ''}</div></div>
+    <div class="center"><div class="amt ${b.kind === 'in' ? 'in' : 'out'}">${b.kind === 'in' ? '+' : ''}${money(b.amt)}</div>
+    ${withPay ? `<button class="btn small ghost" style="margin-top:4px" onclick="PayBill('${b.id}')">${b.kind === 'in' ? 'Got it' : 'Paid'}</button>` : ''}</div></li>`;
+}
+
+/* ---------- Home ---------- */
+function vHome(){
+  const t = totals(); const pay = nextPayday(); const daysTo = Math.max(1, daysBetween(today(), pay));
+  const dueBefore = live('bills').filter(b => b.kind !== 'in' && b.due <= pay).reduce((s, b) => s + num(b.amt), 0);
+  const safe = round2(t.spend - dueBefore);
+  const accts = live('accounts'); const soon = live('bills').filter(b => daysBetween(today(), b.due) <= 14).sort((a, b) => a.due.localeCompare(b.due));
+  const recent = live('tx').sort((a, b) => b.date.localeCompare(a.date) || (b.u - a.u)).slice(0, 6);
+  const p = plan();
+  const name = myName();
+  let h = `<h1>${greet()}${name ? ', ' + esc(name) : ''}</h1><p class="muted" style="margin:4px 0 0">${esc(getSet('family', 'Your family'))} · ${new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' })}</p>`;
+  if (!accts.length) {
+    h += `<div class="card hero example">${exampleTag}<div class="muted">Safe to spend until payday</div><div class="big">$1,240.00</div><div class="muted">About $88 a day for 14 days</div></div>
+      <div class="card"><h2>Start with your accounts</h2><p class="muted">Add each bank account, credit card, loan and cash you want to see. You and your family will see the same totals.</p>
+      <button class="btn full" onclick="EditAccount()">＋ Add an account</button></div>`;
+  } else {
+    h += `<div class="card hero"><div class="muted">Safe to spend until payday</div><div class="big">${money(safe)}</div>
+      <div class="muted">${safe > 0 ? `About ${money(safe / daysTo)} a day for ${daysTo} day${daysTo > 1 ? 's' : ''}` : 'Bills before payday are more than what’s in your everyday accounts'}${dueBefore ? ` · ${money(dueBefore)} kept for bills` : ''}</div>
+      <div class="row between" style="margin-top:14px"><div><div class="muted tiny">You have</div><b>${money(t.have)}</b></div><div><div class="muted tiny">You owe</div><b>${money(t.owe)}</b></div><div><div class="muted tiny">Payday</div><b>${niceDate(pay)}</b></div></div></div>`;
+  }
+  h += `<div class="quick"><button onclick="EditTx()"><span>＋</span>Add spend</button><button onclick="PasteAlert()"><span>📩</span>Bank alert</button><button onclick="ScanBill()"><span>🧾</span>Scan bill</button></div>`;
+  h += `<div class="card"><div class="row between"><h2>Coming up</h2><a href="#bills" class="muted">All</a></div>`;
+  h += soon.length ? `<ul class="list">${soon.slice(0, 5).map(b => billRow(b)).join('')}</ul>`
+    : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li></ul></div><button class="btn small ghost" onclick="EditBill()">＋ Add a bill or payday</button>`;
+  h += `</div>`;
+  if (p.alloc?.length || p.steps.length) {
+    const s = p.alloc?.length ? `Put ${money(p.alloc[0].amt)} a month toward ${esc(p.alloc[0].to)}. ${esc(p.alloc[0].why)}` : esc(p.steps[0].d);
+    h += `<a class="card tap" href="#plan" style="display:block;text-decoration:none;color:inherit;background:var(--tint)"><div class="row"><div style="font-size:24px">🎯</div><div class="grow"><b>Your next money move</b><div class="muted">${s}</div></div></div></a>`;
+  }
+  h += `<div class="card"><div class="row between"><h2>Latest</h2><a href="#money" class="muted">All</a></div>`;
+  h += recent.length ? `<ul class="list">${recent.map(txRow).join('')}</ul>`
+    : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">🛒</div><div class="grow"><div class="t">Massy Stores</div><div class="muted tiny">Today · Everyday account</div></div><div class="amt">−$64.20</div></li></ul></div>`;
+  h += `</div>`;
+  show(h, 'home');
+}
+
+/* ---------- Money: accounts + all activity ---------- */
+function vMoney(){
+  const accts = live('accounts');
+  const groups = {};
+  for (const a of accts) (groups[a.who || 'Joint'] = groups[a.who || 'Joint'] || []).push(a);
+  let h = `<div class="row between"><h1>Money</h1><button class="btn small" onclick="EditAccount()">＋ Account</button></div>`;
+  if (!accts.length) h += `<div class="card example">${exampleTag}<ul class="list"><li class="item"><div class="ic">💳</div><div class="grow"><div class="t">Everyday account</div><div class="muted tiny">Joint</div></div><div class="amt">$2,310.55</div></li><li class="item"><div class="ic">🐷</div><div class="grow"><div class="t">Savings</div><div class="muted tiny">Joint</div></div><div class="amt">$5,000.00</div></li></ul></div>`;
+  for (const [who, list] of Object.entries(groups)) {
+    h += `<div class="card"><h3>${esc(who)}</h3><ul class="list">${list.map(a => `<li class="item tap" onclick="location.hash='#account/${a.id}'"><div class="ic">${KINDS[a.kind]?.[1] || '💳'}</div>
+      <div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${KINDS[a.kind]?.[0] || ''}${a.last4 ? ' · ending ' + esc(a.last4) : ''}</div></div>
+      <div class="amt ${owes(a) ? 'owe' : ''}">${owes(a) ? 'owe ' + money(owing(a)) : money(balance(a))}</div></li>`).join('')}</ul></div>`;
+  }
+  h += `<div class="quick"><button onclick="EditTx()"><span>＋</span>Add</button><button onclick="PasteAlert()"><span>📩</span>Bank alert</button><button onclick="ImportCSV()"><span>📄</span>Statement</button></div>`;
+  h += `<div class="note tiny">Banks in Barbados don’t offer a safe connection that apps can plug into yet, so nothing can log in to your bank for you. Instead, paste your bank’s text or email alerts, or upload the statement file from online banking, and Home Purse reads them for you. Bills marked “comes out by itself” are added on their own.</div>`;
+  h += activityList();
+  show(h, 'money');
+}
+let txFilter = { q: '', month: '' };
+function activityList(acctId){
+  let list = live('tx').filter(t => !acctId || t.acct === acctId || t.to === acctId);
+  const months = [...new Set(list.map(t => t.date.slice(0, 7)))].sort().reverse();
+  if (txFilter.month) list = list.filter(t => t.date.startsWith(txFilter.month));
+  if (txFilter.q) list = list.filter(t => keyOf(t.note + ' ' + t.cat).includes(keyOf(txFilter.q)));
+  list.sort((a, b) => b.date.localeCompare(a.date) || (b.u - a.u));
+  const shown = list.slice(0, 150);
+  return `<div class="card"><h2>Activity</h2>
+    <div class="row" style="margin:10px 0"><input class="fld grow" placeholder="Search" value="${esc(txFilter.q)}" oninput="txFilter.q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{route();const i=document.querySelector('.card input');i&&(i.focus(),i.setSelectionRange(99,99))},350)">
+    <select class="fld" style="width:auto" onchange="txFilter.month=this.value;route()"><option value="">All</option>${months.map(m => `<option value="${m}" ${m === txFilter.month ? 'selected' : ''}>${parseYmd(m + '-01').toLocaleDateString('en-GB', { month:'short', year:'2-digit' })}</option>`).join('')}</select></div>
+    ${shown.length ? `<ul class="list">${shown.map(txRow).join('')}</ul>` : '<p class="empty">Nothing here yet.</p>'}
+    ${list.length > 150 ? `<p class="muted tiny">Showing the latest 150. Search or pick a month to see more.</p>` : ''}</div>`;
+}
+function vAccount(id){
+  const a = V.accounts[id]; if (!a || a.del) { location.hash = '#money'; return; }
+  let h = `<a href="#money" class="muted">‹ Money</a><div class="card hero" style="margin-top:10px"><div class="muted">${esc(KINDS[a.kind]?.[0] || '')} · ${esc(a.who || 'Joint')}</div><h2>${esc(a.name)}</h2>
+    <div class="big">${owes(a) ? money(owing(a)) : money(balance(a))}</div><div class="muted">${owes(a) ? 'owed' : 'right now'}</div></div>
+    <div class="row"><button class="btn ghost grow" onclick="EditAccount('${a.id}')">Edit</button><button class="btn ghost grow" onclick="FixBalance('${a.id}')">Match bank balance</button></div>`;
+  h += activityList(id);
+  show(h, 'money');
+}
+
+/* ---------- Bills ---------- */
+function vBills(){
+  const all = live('bills').sort((a, b) => a.due.localeCompare(b.due));
+  const outs = all.filter(b => b.kind !== 'in'), ins = all.filter(b => b.kind === 'in');
+  const monthOut = round2(outs.reduce((s, b) => s + perMonth(b), 0)), monthIn = round2(ins.reduce((s, b) => s + perMonth(b), 0));
+  let h = `<div class="row between"><h1>Bills & paydays</h1><button class="btn small" onclick="EditBill()">＋ Add</button></div>`;
+  h += `<div class="two" style="margin-top:12px"><div class="card" style="margin:0"><div class="muted tiny">Bills a month</div><h2>${money(monthOut)}</h2></div><div class="card" style="margin:0"><div class="muted tiny">Paydays a month</div><h2 style="color:var(--green)">${money(monthIn)}</h2></div></div>`;
+  h += `<div class="card"><h2>Upcoming payments</h2>${outs.length ? `<ul class="list">${outs.map(b => billRow(b)).join('')}</ul>` :
+    `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li><li class="item"><div class="ic">📱</div><div class="grow"><div class="t">Phone</div><div class="muted tiny">Mon 21 Dec · Every month</div></div><div class="amt">$95.00</div></li></ul></div>`}</div>`;
+  h += `<div class="card"><h2>Paydays</h2>${ins.length ? `<ul class="list">${ins.map(b => billRow(b)).join('')}</ul>` : `<p class="empty">Add your paydays so Home Purse knows how long your money needs to last.</p>`}
+    <button class="btn small ghost" onclick="EditBill(null,'in')">＋ Add a payday</button></div>`;
+  show(h, 'bills');
+}
+
+/* ---------- Food: pantry, meals, prices ---------- */
+let foodTab = 'meals', haveQ = '';
+function mealCard(r){
+  return `<div class="card"><div class="row between"><h3 class="${r.ours ? 'tap' : ''}" ${r.ours ? `onclick="EditMeal('${r.id}')"` : ''}>${r.ic} ${esc(r.name)}</h3>${r.missing.length ? `<span class="pill">Need ${r.missing.length}</span>` : '<span class="pill green">You have it all</span>'}</div>
+      ${r.how ? `<p class="muted" style="margin:8px 0">${esc(r.how)}</p>` : ''}
+      ${r.missing.length ? `<div class="tiny"><b>To buy:</b> ${r.missing.map(esc).join(', ')}${r.cost ? ` · about ${money(r.cost)}` : ''}</div>` : ''}
+      <div class="tiny muted" style="margin-top:4px">Uses: ${r.ings.map(esc).join(', ')}${r.ours ? ' · <span class="pill">Our meal</span>' : ''}</div></div>`;
+}
+function vFood(){
+  let h = `<div class="row between"><h1>Food</h1><button class="btn small gold" onclick="ScanBill()">🧾 Scan bill</button></div>
+    <div class="tabs">${[['meals','Meal ideas'],['pantry','What we have'],['prices','Prices']].map(([k, l]) => `<button class="${foodTab === k ? 'on' : ''}" onclick="foodTab='${k}';route()">${l}</button>`).join('')}</div>`;
+  const pantry = live('pantry').sort((a, b) => a.name.localeCompare(b.name));
+  if (foodTab === 'meals') {
+    h += `<div class="card" style="background:var(--tint)"><h2>What can we make?</h2><p class="muted" style="margin:4px 0 10px">Type what you have, with commas.</p>
+      <form class="row" onsubmit="event.preventDefault();haveQ=this.q.value;route()"><input class="fld grow" name="q" value="${esc(haveQ)}" placeholder="e.g. chicken, rice, onion, carrot"><button class="btn">Go</button></form>
+      ${haveQ ? `<p class="tiny" style="margin:8px 0 0"><a href="#" onclick="event.preventDefault();haveQ='';route()">Clear and use what we have at home</a></p>` : ''}</div>`;
+    const typed = haveQ.split(/[,\n]+/).map(x => x.trim()).filter(Boolean);
+    const ideas = typed.length ? mealIdeas(typed) : pantry.length ? mealIdeas() : [];
+    h += `<div class="row between" style="margin-top:4px"><h3>${typed.length ? 'With what you typed' : 'From what we have'}</h3><button class="btn small ghost" onclick="EditMeal()">＋ Save our meal</button></div>`;
+    if (!typed.length && !pantry.length) h += `<div class="card example">${exampleTag}<h3>🍗 Rice & peas with stew chicken</h3><p class="pill green">You have everything</p></div><div class="note">Type what you have above, scan a supermarket bill, or add what’s in your cupboard, and meal ideas show here.</div>`;
+    else if (!ideas.length) h += `<div class="card"><p class="empty">Nothing matches yet. Add a few more things (like rice, chicken, flour, onion).</p></div>`;
+    for (const r of ideas.slice(0, 15)) h += mealCard(r);
+    const ours = live('meals');
+    if (ours.length) h += `<div class="card"><h3>⭐ Our meals</h3><ul class="list" style="margin-top:6px">${ours.sort((a, b) => a.name.localeCompare(b.name)).map(m => `<li class="item tap" onclick="EditMeal('${m.id}')"><div class="grow"><div class="t">${esc(m.name)}</div><div class="muted tiny">${(m.ings || []).map(esc).join(', ')}</div></div></li>`).join('')}</ul></div>`;
+  }
+  if (foodTab === 'pantry') {
+    h += `<div class="card"><form class="row" onsubmit="event.preventDefault();AddPantry(this.n.value);this.n.value=''"><input class="fld grow" name="n" placeholder="Add something you have, e.g. rice"><button class="btn">Add</button></form>
+      ${pantry.length ? `<ul class="list" style="margin-top:8px">${pantry.map(p => `<li class="item"><div class="grow t">${esc(p.name)}</div><button class="btn small ghost" onclick="UsedUp('${p.id}')">Used up</button></li>`).join('')}</ul>` :
+      `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="grow t">Rice</div></li><li class="item"><div class="grow t">Chicken</div></li></ul></div>`}</div>`;
+  }
+  if (foodTab === 'prices') {
+    const prices = live('prices').sort((a, b) => a.name.localeCompare(b.name));
+    h += `<div class="card"><input class="fld" placeholder="Search prices" oninput="document.querySelectorAll('[data-pr]').forEach(e=>e.classList.toggle('hide',!e.dataset.pr.includes(this.value.toLowerCase())))">
+      ${prices.length ? `<ul class="list" style="margin-top:8px">${prices.map(p => { const l = p.hist[p.hist.length - 1], prev = p.hist[p.hist.length - 2]; const cheap = p.hist.slice().sort((a, b) => a.p - b.p)[0];
+        const ch = prev ? round2(l.p - prev.p) : 0;
+        return `<li class="item" data-pr="${esc(p.name.toLowerCase())}"><div class="grow"><div class="t">${esc(p.name)}</div><div class="muted tiny">${esc(l.store || '')} · ${niceDate(l.date)}${cheap && cheap.store && cheap.store !== l.store ? ` · cheapest at ${esc(cheap.store)} ${money(cheap.p)}` : ''}</div></div>
+          <div class="center"><div class="amt">${money(l.p)}</div>${ch ? `<span class="pill ${ch > 0 ? 'coral' : 'green'}">${ch > 0 ? '▲' : '▼'} ${money(Math.abs(ch))}</span>` : ''}</div></li>`; }).join('')}</ul>` :
+      `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="grow"><div class="t">Rice 2kg</div><div class="muted tiny">Massy · Today</div></div><div class="amt">$9.99</div></li></ul></div><p class="muted tiny">Scan your supermarket bills and the prices save here, so you can see what went up and where it’s cheapest.</p>`}</div>`;
+  }
+  show(h, 'food');
+}
+
+/* ---------- Plan: savings & loans ---------- */
+function vPlan(){
+  const p = plan(); const loans = live('loans'), goals = live('goals');
+  let h = `<h1>Plan</h1><p class="muted" style="margin:4px 0 0">Pay things down and save, and still keep your spending money.</p>`;
+  h += `<div class="card"><div class="row between"><h2>Each month</h2><button class="btn small ghost" onclick="EditMonth()">Change</button></div>
+    <ul class="list" style="margin-top:6px">
+      <li class="item"><div class="grow">Money coming in</div><div class="amt in">${money(p.income)}</div></li>
+      <li class="item"><div class="grow">Bills</div><div class="amt">${money(-p.bills)}</div></li>
+      <li class="item"><div class="grow">Loan & card minimums</div><div class="amt">${money(-p.mins)}</div></li>
+      <li class="item"><div class="grow">Spending money (${money(getSet('spendWeekly', 0))} a week)</div><div class="amt">${money(-p.spending)}</div></li>
+      <li class="item"><div class="grow"><b>Left to plan</b></div><div class="amt ${p.left < 0 ? 'owe' : 'in'}"><b>${money(p.left)}</b></div></li></ul></div>`;
+  h += `<div class="card" style="background:var(--tint)"><h2>Suggestions</h2>`;
+  if (p.alloc?.length) h += `<ul class="list" style="margin-top:6px">${p.alloc.map(a => `<li class="item" style="align-items:flex-start"><div class="ic" style="background:#fff">🎯</div><div class="grow"><div class="row between"><b>${esc(a.to)}</b><span class="amt">${money(a.amt)}/mo</span></div><div class="muted tiny">${esc(a.why)}</div></div></li>`).join('')}</ul>`;
+  for (const s of p.steps) h += `<p><b>${esc(s.t)}</b><br><span class="muted">${esc(s.d)}</span></p>`;
+  if (p.payoff) { const { ava, snow, none, extra } = p.payoff;
+    h += `<div class="note" style="background:#fff;margin-top:8px"><b>Debt-free in ${ava.months} months</b> with ${money(extra)} extra a month (instead of ${none.months >= 600 ? 'never' : none.months + ' months'}), and about ${money(Math.max(0, none.interest - ava.interest))} less interest.
+      <div class="muted tiny" style="margin-top:6px">Order: ${ava.order.map(esc).join(' → ')}. ${snow.months <= ava.months + 1 && snow.order[0] !== ava.order[0] ? `Prefer quick wins? Paying the smallest first (${esc(snow.order[0])}) takes ${snow.months} months and costs ${money(Math.max(0, snow.interest - ava.interest))} more.` : ''}</div></div>`; }
+  h += `<p class="muted tiny" style="margin:10px 0 0">General guidance from your own numbers to help you plan. It isn’t professional financial advice.</p></div>`;
+  h += `<div class="card"><div class="row between"><h2>Loans & cards</h2><button class="btn small ghost" onclick="EditLoan()">＋ Add</button></div>`;
+  const debts = allDebts();
+  h += debts.length ? `<ul class="list">${loans.map(l => `<li class="item tap" onclick="EditLoan('${l.id}')"><div class="ic">🏦</div><div class="grow"><div class="t">${esc(l.name)}</div><div class="muted tiny">${num(l.apr)}% · min ${money(l.min)}/mo</div></div><div class="amt owe">${money(l.bal)}</div></li>`).join('')}
+    ${live('accounts').filter(a => owes(a) && owing(a) > 0).map(a => `<li class="item tap" onclick="location.hash='#account/${a.id}'"><div class="ic">🧾</div><div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${num(a.apr) ? num(a.apr) + '% · ' : ''}from your accounts</div></div><div class="amt owe">${money(owing(a))}</div></li>`).join('')}</ul>`
+    : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">🏦</div><div class="grow"><div class="t">Car loan</div><div class="muted tiny">9.5% · min $650/mo</div></div><div class="amt owe">$18,400.00</div></li></ul></div>`;
+  h += `</div><div class="card"><div class="row between"><h2>Savings goals</h2><button class="btn small ghost" onclick="EditGoal()">＋ Add</button></div>`;
+  h += goals.length ? goals.map(g => { const pc = Math.min(100, num(g.saved) / Math.max(1, num(g.target)) * 100);
+      return `<div class="cat-row tap" onclick="EditGoal('${g.id}')"><div class="row between"><b>${esc(g.name)}</b><span class="muted tiny">${money(g.saved)} of ${money(g.target)}${g.by ? ' · by ' + niceDate(g.by) : ''}</span></div><div class="bar blue"><i style="width:${pc}%"></i></div></div>`; }).join('')
+    : `<div class="example" style="margin-top:8px">${exampleTag}<div class="row between"><b>Emergency fund</b><span class="muted tiny">$1,200 of $3,000</span></div><div class="bar blue"><i style="width:40%"></i></div></div>`;
+  h += `</div>`;
+  const cats = spendByCat(30); const maxC = cats[0]?.[1] || 1;
+  h += `<div class="card"><h2>Spending, last 30 days</h2>${cats.length ? cats.map(([c, v]) => `<div class="cat-row"><div class="row between"><span>${CATS[c] || '🔸'} ${esc(c)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${v / maxC * 100}%"></i></div></div>`).join('') : '<p class="empty">Your spending by type shows here once you add some.</p>'}</div>`;
+  show(h, 'plan');
+}
+
+/* ---------- Settings & family ---------- */
+function vSettings(){
+  const members = Home.doc?.members || [];
+  let h = `<h1>Settings</h1>
+  <div class="card"><h2>You</h2><label class="f">Your name</label><input class="fld" value="${esc(myName())}" onchange="putSet('name:'+Me.uid,this.value.trim());toast('Saved')">
+    <p class="muted tiny">Signed in as ${esc(Me.email || 'Google account')}</p></div>
+  <div class="card"><h2>Family</h2><label class="f">Family name</label><input class="fld" value="${esc(getSet('family', ''))}" onchange="putSet('family',this.value.trim());toast('Saved')">
+    <ul class="list" style="margin-top:10px">${members.map(u => `<li class="item"><div class="ic">👤</div><div class="grow t">${esc(nameOf(u))}${u === Me.uid ? ' (you)' : ''}</div>${u === Home.doc.owner ? '<span class="pill">Started it</span>' : ''}</li>`).join('')}</ul>
+    <button class="btn full" style="margin-top:10px" onclick="Invite()">＋ Invite your partner</button>
+    <p class="muted tiny">Everyone in the family sees the same accounts, bills and plan, on their own phone, updated live.</p></div>
+  <div class="card"><h2>Privacy</h2>
+    <div class="note tiny">🔒 Everything is locked on your phone with your family secret before it is saved online. Without the secret nobody can read it, not even the people who run the servers. Bills you scan are read on your phone and never uploaded.</div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" ${askEveryTime() ? 'checked' : ''} onchange="SetAsk(this.checked)"> Ask for the family secret every time the app opens</label>
+    <div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="Lock()">🔒 Lock now</button><button class="btn ghost grow" onclick="Backup()">⬇ Download a copy</button></div></div>
+  <div class="card"><h2>Account</h2><div class="stack"><button class="btn ghost full" onclick="signOut()">Sign out on this phone</button>
+    <button class="btn ghost full" style="color:#B83A26" onclick="LeaveFamily()">${members.length <= 1 ? 'Delete all our data' : 'Leave this family'}</button></div></div>`;
+  show(h, '');
+}
+
+/* =====================================================================
+   Sheets (forms)
+   ===================================================================== */
+function sheet(html){ closeSheet(); const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`; bg.onclick = e => { if (e.target === bg) closeSheet(); }; document.body.appendChild(bg); return bg; }
+function closeSheet(){ document.querySelectorAll('.sheet-bg').forEach(e => e.remove()); }
+function done(msg){ closeSheet(); if (msg) toast(msg); route(); }
+const acctOpts = (sel, any = true) => (any ? `<option value="">No account</option>` : '') + live('accounts').map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
+const catOpts = sel => Object.keys(CATS).filter(c => c !== 'Transfer').map(c => `<option ${c === sel ? 'selected' : ''}>${c}</option>`).join('');
+function whoOpts(sel){
+  const names = (Home.doc?.members || []).map(nameOf).filter(Boolean);
+  return ['Joint', ...names].map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+
+window.EditAccount = id => {
+  const a = id ? V.accounts[id] : { kind: 'chequing', who: 'Joint' };
+  const bg = sheet(`<h2>${id ? 'Edit account' : 'Add an account'}</h2>
+    <label class="f">Name</label><input class="fld" id="aN" value="${esc(a.name || '')}" placeholder="e.g. Republic everyday">
+    <label class="f">Type</label><select class="fld" id="aK">${Object.entries(KINDS).map(([k, [l]]) => `<option value="${k}" ${k === a.kind ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <label class="f">Whose</label><select class="fld" id="aW">${whoOpts(a.who)}</select>
+    <div class="two"><div><label class="f" id="aSL">Balance now</label><input class="fld" id="aS" inputmode="decimal" placeholder="0.00" value="${id ? (owes(a) ? owing(a) : balance(a)) : ''}"></div>
+    <div><label class="f">Last 4 digits</label><input class="fld" id="aL" inputmode="numeric" maxlength="4" placeholder="optional" value="${esc(a.last4 || '')}"></div></div>
+    <div class="two" id="aO"><div><label class="f">Interest % a year</label><input class="fld" id="aA" inputmode="decimal" value="${esc(a.apr || '')}"></div><div><label class="f">Minimum a month</label><input class="fld" id="aM" inputmode="decimal" value="${esc(a.min || '')}"></div></div>
+    <p class="muted tiny">Only the last 4 digits, never the full number. They help match your bank alerts to the right account.</p>
+    <button class="btn full" id="aGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="aDel">Remove account</button>` : ''}`);
+  const kindSel = bg.querySelector('#aK'); const upd = () => { const o = ['credit','loan'].includes(kindSel.value); bg.querySelector('#aO').classList.toggle('hide', !o); bg.querySelector('#aSL').textContent = o ? 'Amount owed now' : 'Balance now'; };
+  kindSel.onchange = upd; upd();
+  bg.querySelector('#aGo').onclick = () => {
+    const name = bg.querySelector('#aN').value.trim(); if (!name) return toast('Give it a name');
+    const kind = kindSel.value; const want = num(bg.querySelector('#aS').value); const signed = ['credit','loan'].includes(kind) ? -Math.abs(want) : want;
+    const item = Object.assign({}, a, { id: a.id || newId(), name, kind, who: bg.querySelector('#aW').value, last4: bg.querySelector('#aL').value.replace(/\D/g, '').slice(0, 4), apr: num(bg.querySelector('#aA').value), min: num(bg.querySelector('#aM').value) });
+    const txSum = id ? round2(balance(a) - num(a.start)) : 0;
+    item.start = round2(signed - txSum);
+    put('accounts', item); done(id ? 'Saved' : 'Account added');
+  };
+  if (id) bg.querySelector('#aDel').onclick = () => { if (confirm('Remove this account? Its activity stays in your history.')) { del('accounts', id); location.hash = '#money'; done('Removed'); } };
+};
+window.FixBalance = id => {
+  const a = V.accounts[id];
+  const bg = sheet(`<h2>Match your bank</h2><p class="muted">Type what your bank shows for ${esc(a.name)} right now. Home Purse adds a correction so the totals match.</p>
+    <input class="fld" id="fb" inputmode="decimal" placeholder="0.00"><div class="sp"></div><button class="btn full" id="go">Update balance</button>`);
+  bg.querySelector('#go').onclick = () => {
+    const want = owes(a) ? -Math.abs(num(bg.querySelector('#fb').value)) : num(bg.querySelector('#fb').value);
+    const diff = round2(want - balance(a)); if (!diff) return done('Already matches');
+    put('tx', { id: newId(), date: today(), amt: diff, acct: id, cat: 'Other', note: 'Balance correction', by: Me.uid }); done('Balance updated');
+  };
+};
+window.EditTx = (id, preset) => {
+  const t = id ? V.tx[id] : Object.assign({ date: today(), amt: '', acct: firstAccount(), cat: 'Groceries', note: '' }, preset || {});
+  let mode = t.to ? 'move' : (num(t.amt) > 0 ? 'in' : 'out');
+  const bg = sheet(`<h2>${id ? 'Edit' : 'Add'}</h2>
+    <div class="seg" style="margin-top:10px"><button data-m="out">Money out</button><button data-m="in">Money in</button><button data-m="move">Move</button></div>
+    <label class="f">Amount</label><input class="fld" id="tA" inputmode="decimal" placeholder="0.00" value="${t.amt !== '' ? Math.abs(num(t.amt)) : ''}" style="font-size:24px;font-weight:700">
+    <label class="f">What for</label><input class="fld" id="tN" value="${esc(t.note)}" placeholder="e.g. Massy">
+    <div id="cWrap"><label class="f">Type</label><select class="fld" id="tC">${catOpts(t.cat)}</select></div>
+    <div class="two"><div><label class="f" id="fromL">Account</label><select class="fld" id="tF">${acctOpts(t.acct)}</select></div>
+    <div><label class="f">Date</label><input class="fld" type="date" id="tD" value="${t.date}"></div></div>
+    <div id="toWrap"><label class="f">To account</label><select class="fld" id="tT">${acctOpts(t.to, false)}</select></div>
+    <div class="sp"></div><button class="btn full" id="tGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="tDel">Delete</button>` : ''}`);
+  const seg = () => { bg.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); bg.querySelector('#toWrap').classList.toggle('hide', mode !== 'move'); bg.querySelector('#cWrap').classList.toggle('hide', mode === 'move'); bg.querySelector('#fromL').textContent = mode === 'move' ? 'From account' : 'Account'; };
+  bg.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; if (mode === 'in' && bg.querySelector('#tC').value === 'Groceries') bg.querySelector('#tC').value = 'Income'; seg(); }); seg();
+  const nI = bg.querySelector('#tN'); nI.onchange = () => { if (!id) bg.querySelector('#tC').value = guessCat(nI.value, mode === 'in'); };
+  bg.querySelector('#tGo').onclick = () => {
+    const v = Math.abs(num(bg.querySelector('#tA').value)); if (!v) return toast('Type the amount');
+    const cat = mode === 'move' ? 'Transfer' : bg.querySelector('#tC').value; const note = nI.value.trim() || (mode === 'move' ? 'Moved money' : cat);
+    const item = { id: t.id || newId(), date: bg.querySelector('#tD').value || today(), amt: mode === 'in' ? v : -v, acct: bg.querySelector('#tF').value, cat, note, by: t.by || Me.uid };
+    if (mode === 'move') { item.to = bg.querySelector('#tT').value; if (!item.to || item.to === item.acct) return toast('Pick two different accounts'); }
+    if (id && t.cat !== cat && mode !== 'move') learnCat(note, cat);
+    if (id && txPart(t.date) !== txPart(item.date)) { put('tx', { id: t.id, del: 1, date: t.date }); }
+    put('tx', item); done('Saved');
+  };
+  if (id) bg.querySelector('#tDel').onclick = () => { del('tx', id); done('Deleted'); };
+};
+window.EditBill = (id, kind) => {
+  const b = id ? V.bills[id] : { kind: kind || 'out', repeat: 'monthly', due: addDays(today(), 7), acct: firstAccount(), cat: 'Bills & utilities' };
+  const isIn = b.kind === 'in';
+  const bg = sheet(`<h2>${id ? 'Edit' : isIn ? 'Add a payday' : 'Add a bill'}</h2>
+    <label class="f">Name</label><input class="fld" id="bN" value="${esc(b.name || '')}" placeholder="${isIn ? 'e.g. My salary' : 'e.g. Light bill'}">
+    <div class="two"><div><label class="f">Amount</label><input class="fld" id="bA" inputmode="decimal" value="${esc(b.amt || '')}" placeholder="0.00"></div>
+    <div><label class="f">Next date</label><input class="fld" type="date" id="bD" value="${b.due}"></div></div>
+    <label class="f">Repeats</label><select class="fld" id="bR">${Object.entries(REPEATS).map(([k, l]) => `<option value="${k}" ${k === b.repeat ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <label class="f">${isIn ? 'Goes into' : 'Paid from'}</label><select class="fld" id="bF">${acctOpts(b.acct)}</select>
+    ${isIn ? '' : `<label class="f">Type</label><select class="fld" id="bC">${catOpts(b.cat)}</select>`}
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="bAuto" ${b.auto ? 'checked' : ''}> ${isIn ? 'Paid in by itself (add it on the day)' : 'Comes out by itself (add it on the day)'}</label>
+    <div class="sp"></div><button class="btn full" id="bGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="bDel">Remove</button>` : ''}`);
+  bg.querySelector('#bGo').onclick = () => {
+    const name = bg.querySelector('#bN').value.trim(), amt = num(bg.querySelector('#bA').value); if (!name || !amt) return toast('Add a name and amount');
+    put('bills', Object.assign({}, b, { id: b.id || newId(), name, amt: Math.abs(amt), due: bg.querySelector('#bD').value || today(), repeat: bg.querySelector('#bR').value, acct: bg.querySelector('#bF').value, cat: isIn ? 'Income' : bg.querySelector('#bC').value, auto: bg.querySelector('#bAuto').checked }));
+    autoRecord(); done('Saved');
+  };
+  if (id) bg.querySelector('#bDel').onclick = () => { del('bills', id); done('Removed'); };
+};
+window.PayBill = id => { const b = V.bills[id]; payBill(b, today() < b.due ? today() : b.due); toast(b.kind === 'in' ? 'Added to your money' : 'Marked paid'); route(); };
+window.EditLoan = id => {
+  const l = id ? V.loans[id] : {};
+  const bg = sheet(`<h2>${id ? 'Edit loan' : 'Add a loan'}</h2>
+    <label class="f">Name</label><input class="fld" id="lN" value="${esc(l.name || '')}" placeholder="e.g. Car loan">
+    <label class="f">Amount still owed</label><input class="fld" id="lB" inputmode="decimal" value="${esc(l.bal || '')}" placeholder="0.00">
+    <div class="two"><div><label class="f">Interest % a year</label><input class="fld" id="lA" inputmode="decimal" value="${esc(l.apr || '')}" placeholder="e.g. 9.5"></div>
+    <div><label class="f">Payment a month</label><input class="fld" id="lM" inputmode="decimal" value="${esc(l.min || '')}" placeholder="0.00"></div></div>
+    <p class="muted tiny">Tip: add the monthly payment in Bills too, so it shows in Coming up. Update the amount owed now and then from your loan statement.</p>
+    <button class="btn full" id="lGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="lDel">Remove (paid off!)</button>` : ''}`);
+  bg.querySelector('#lGo').onclick = () => {
+    const name = bg.querySelector('#lN').value.trim(); if (!name) return toast('Give it a name');
+    put('loans', Object.assign({}, l, { id: l.id || newId(), name, bal: num(bg.querySelector('#lB').value), apr: num(bg.querySelector('#lA').value), min: num(bg.querySelector('#lM').value) })); done('Saved');
+  };
+  if (id) bg.querySelector('#lDel').onclick = () => { del('loans', id); done('Well done!'); };
+};
+window.EditGoal = id => {
+  const g = id ? V.goals[id] : {};
+  const bg = sheet(`<h2>${id ? 'Edit goal' : 'Add a savings goal'}</h2>
+    <label class="f">Name</label><input class="fld" id="gN" value="${esc(g.name || '')}" placeholder="e.g. Emergency fund">
+    <div class="two"><div><label class="f">Target</label><input class="fld" id="gT" inputmode="decimal" value="${esc(g.target || '')}" placeholder="0.00"></div>
+    <div><label class="f">Saved so far</label><input class="fld" id="gS" inputmode="decimal" value="${esc(g.saved || '')}" placeholder="0.00"></div></div>
+    <label class="f">By (optional)</label><input class="fld" type="date" id="gB" value="${esc(g.by || '')}">
+    <div class="sp"></div><button class="btn full" id="gGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="gDel">Remove</button>` : ''}`);
+  bg.querySelector('#gGo').onclick = () => {
+    const name = bg.querySelector('#gN').value.trim(); if (!name) return toast('Give it a name');
+    put('goals', Object.assign({}, g, { id: g.id || newId(), name, target: num(bg.querySelector('#gT').value), saved: num(bg.querySelector('#gS').value), by: bg.querySelector('#gB').value })); done('Saved');
+  };
+  if (id) bg.querySelector('#gDel').onclick = () => { del('goals', id); done('Removed'); };
+};
+window.EditMonth = () => {
+  const bg = sheet(`<h2>Your month</h2>
+    <label class="f">Money coming in each month (after tax)</label><input class="fld" id="mI" inputmode="decimal" value="${esc(getSet('income', '') || '')}" placeholder="Leave empty to use your paydays">
+    <label class="f">Spending money to keep each week</label><input class="fld" id="mS" inputmode="decimal" value="${esc(getSet('spendWeekly', '') || '')}" placeholder="e.g. 250">
+    <p class="muted tiny">Spending money is protected first: suggestions only use what’s left after bills, minimums and this amount.</p>
+    <button class="btn full" id="mGo">Save</button>`);
+  bg.querySelector('#mGo').onclick = () => { putSet('income', num(bg.querySelector('#mI').value)); putSet('spendWeekly', num(bg.querySelector('#mS').value)); done('Saved'); };
+};
+window.EditMeal = id => {
+  const m = id ? V.meals[id] : {};
+  const bg = sheet(`<h2>${id ? 'Edit our meal' : 'Save our meal'}</h2>
+    <label class="f">Meal name</label><input class="fld" id="mN" value="${esc(m.name || '')}" placeholder="e.g. Mummy’s pelau">
+    <label class="f">Ingredients (with commas)</label><textarea class="fld" id="mI" placeholder="chicken, rice, pigeon peas, onion">${esc((m.ings || []).join(', '))}</textarea>
+    <p class="muted tiny" id="mHint" style="margin:4px 0 0"></p>
+    <label class="f">How we make it (optional)</label><textarea class="fld" id="mH" style="min-height:80px">${esc(m.how || '')}</textarea>
+    <div class="sp"></div><button class="btn full" id="mGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="mDel">Remove</button>` : ''}`);
+  const nI = bg.querySelector('#mN'), iI = bg.querySelector('#mI'), hint = bg.querySelector('#mHint');
+  // Suggest ingredients from a similar meal we know.
+  const suggest = () => {
+    const k = keyOf(nI.value); if (k.length < 3) { hint.innerHTML = ''; return; }
+    const words = k.split(' ').filter(w => w.length > 2);
+    const best = RECIPES.map(r => ({ r, s: words.filter(w => keyOf(r[0]).includes(w)).length })).filter(x => x.s).sort((a, b) => b.s - a.s)[0];
+    if (!best) { hint.innerHTML = ''; return; }
+    hint.innerHTML = `Usually needs: ${best.r[2].map(esc).join(', ')}. <a href="#" id="useS">Use these</a>`;
+    hint.querySelector('#useS').onclick = e => { e.preventDefault(); const have = iI.value.split(',').map(x => x.trim()).filter(Boolean); iI.value = [...new Set(have.concat(best.r[2]))].join(', '); if (!bg.querySelector('#mH').value) bg.querySelector('#mH').value = best.r[3]; };
+  };
+  nI.oninput = suggest; suggest();
+  bg.querySelector('#mGo').onclick = () => {
+    const name = nI.value.trim(); const ings = iI.value.split(/[,\n]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (!name || !ings.length) return toast('Add a name and at least one ingredient');
+    put('meals', Object.assign({}, m, { id: m.id || newId(), name, ings, how: bg.querySelector('#mH').value.trim() })); done('Meal saved');
+  };
+  if (id) bg.querySelector('#mDel').onclick = () => { del('meals', id); done('Removed'); };
+};
+window.AddPantry = n => { n = String(n).trim(); if (!n) return; const id = keyOf(n); if (!id) return; put('pantry', { id, name: titleCase(n) }); route(); };
+window.UsedUp = id => { del('pantry', id); route(); };
+
+/* --- reviewing a list before adding (alerts, statements) --- */
+function reviewTx(items, title, defaultAcct){
+  items.forEach(i => { i.dup = isDup(i); if (i.dup) i.keep = false; });
+  const bg = sheet(`<h2>${esc(title)}</h2><p class="muted">Check these, untick any you don’t want, then add.</p>
+    <label class="f">Account</label><select class="fld" id="rA">${acctOpts(defaultAcct)}</select>
+    <ul class="list" style="margin-top:8px">${items.map((t, i) => `<li class="item"><input type="checkbox" data-i="${i}" ${t.keep ? 'checked' : ''} style="width:22px;height:22px;accent-color:#00267F">
+      <div class="grow"><div class="t">${esc(t.note)}</div><div class="muted tiny">${niceDate(t.date)} · ${esc(t.cat)}${t.dup ? ' · <span class="pill coral">already added</span>' : ''}${t.last4 && !t.acct ? ' · ending ' + esc(t.last4) : ''}</div></div>
+      <div class="amt ${t.amt > 0 ? 'in' : ''}">${money(t.amt, { plus: true })}</div></li>`).join('')}</ul>
+    <button class="btn full" id="rGo">Add ${items.filter(i => i.keep).length}</button>`);
+  bg.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { items[c.dataset.i].keep = c.checked; bg.querySelector('#rGo').textContent = 'Add ' + items.filter(i => i.keep).length; });
+  bg.querySelector('#rGo').onclick = () => {
+    const acct = bg.querySelector('#rA').value; let n = 0;
+    for (const t of items.filter(i => i.keep)) { put('tx', { id: newId() + n, date: t.date, amt: round2(t.amt), acct: t.acct || acct, cat: t.cat, note: t.note, by: Me.uid }); n++; }
+    done(n ? `Added ${n}` : 'Nothing added');
+  };
+}
+window.PasteAlert = () => {
+  const bg = sheet(`<h2>Paste bank alerts</h2><p class="muted">Copy the text or email alerts your bank sends you and paste them here. You can paste many at once.</p>
+    <textarea class="fld" id="pT" placeholder="e.g. Your card ending 1234 was used for BBD 64.20 at MASSY STORES on 10-Dec"></textarea>
+    <div class="sp"></div><button class="btn full" id="pGo">Read them</button>`);
+  bg.querySelector('#pGo').onclick = () => { const found = readAlerts(bg.querySelector('#pT').value); if (!found.length) return toast('No amounts found. Check what you pasted.'); reviewTx(found, `Found ${found.length}`, firstAccount()); };
+};
+window.ImportCSV = () => {
+  const bg = sheet(`<h2>Add a bank statement</h2><p class="muted">In your online banking, download your transactions as a CSV or Excel-CSV file, then pick it here. It’s read on your phone.</p>
+    <label class="f">Account</label><select class="fld" id="sA">${acctOpts(firstAccount())}</select>
+    <div class="sp"></div><label class="btn full">Choose file<input type="file" accept=".csv,.txt,text/csv" id="sF" class="hide"></label>`);
+  bg.querySelector('#sF').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const found = readStatement(await f.text()); const acct = bg.querySelector('#sA').value;
+    if (!found.length) return toast('Couldn’t read that file. Try the CSV download option.'); reviewTx(found, `${found.length} from your statement`, acct);
+  };
+};
+
+/* --- scanning a supermarket bill (read on the phone with Tesseract) --- */
+function loadScript(src){ return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+window.ScanBill = () => {
+  const bg = sheet(`<h2>Scan a supermarket bill</h2><p class="muted">Take a clear photo of the whole bill, flat and in good light. It’s read on your phone and the photo isn’t saved.</p>
+    <label class="btn full gold">📷 Take or choose a photo<input type="file" accept="image/*" capture="environment" id="sI" class="hide"></label>
+    <div id="sP" class="center hide" style="margin-top:16px"><span class="spin"></span> <span id="sPt">Reading your bill…</span></div>
+    <p class="center"><a href="#" id="sManual" class="muted tiny">or type the items in yourself</a></p>`);
+  bg.querySelector('#sManual').onclick = e => { e.preventDefault(); reviewBill({ store: '', total: 0, items: [{ name: '', price: 0, keep: true }] }); };
+  bg.querySelector('#sI').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    bg.querySelector('#sP').classList.remove('hide');
+    try {
+      await loadScript('lib/tesseract.min.js');
+      const w = await Tesseract.createWorker('eng', 1, { workerPath: new URL('lib/worker.min.js', location.href).href, logger: m => { const el = document.getElementById('sPt'); if (el && m.status === 'recognizing text') el.textContent = 'Reading your bill… ' + Math.round(m.progress * 100) + '%'; } });
+      const { data } = await w.recognize(await shrink(f)); await w.terminate();
+      const r = readBill(data.text || '');
+      if (!r.items.length) { toast('Couldn’t read items. Try a flatter, brighter photo, or type them in.'); r.items.push({ name: '', price: 0, keep: true }); }
+      reviewBill(r);
+    } catch (err) { console.warn(err); toast('Couldn’t read the photo. Check your connection the first time, then try again.'); bg.querySelector('#sP').classList.add('hide'); }
+  };
+};
+async function shrink(file){
+  const img = await createImageBitmap(file); const s = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; const x = c.getContext('2d'); x.filter = 'grayscale(1) contrast(1.4)'; x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function reviewBill(r){
+  const rows = () => r.items.map((it, i) => `<div class="ocr-row"><input type="checkbox" data-k="${i}" ${it.keep ? 'checked' : ''} style="width:22px;height:22px;accent-color:#00267F"><input class="fld" data-n="${i}" value="${esc(it.name)}" placeholder="Item"><input class="fld" data-p="${i}" inputmode="decimal" value="${it.price ? it.price.toFixed(2) : ''}" placeholder="0.00"></div>`).join('');
+  const bg = sheet(`<h2>Check your bill</h2><p class="muted">Fix any names or prices the scan got wrong. Ticked items save their price and go into What we have.</p>
+    <div class="two"><div><label class="f">Shop</label><input class="fld" id="rS" value="${esc(r.store)}" list="stores"><datalist id="stores">${STORES.map(s => `<option>${esc(s)}</option>`).join('')}</datalist></div><div><label class="f">Date</label><input class="fld" type="date" id="rD" value="${today()}"></div></div>
+    <div id="rows" style="margin-top:10px">${rows()}</div><button class="btn small ghost" id="more">＋ Add a line</button>
+    <div class="two"><div><label class="f">Bill total</label><input class="fld" id="rT" inputmode="decimal" value="${r.total ? r.total.toFixed(2) : ''}"></div><div><label class="f">Paid from</label><select class="fld" id="rA">${acctOpts(firstAccount())}</select></div></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="rX" checked> Add the total to our spending</label>
+    <div class="sp"></div><button class="btn full" id="rGo">Save</button>`);
+  const read = () => { bg.querySelectorAll('[data-n]').forEach(e => r.items[e.dataset.n].name = e.value); bg.querySelectorAll('[data-p]').forEach(e => r.items[e.dataset.p].price = num(e.value)); bg.querySelectorAll('[data-k]').forEach(e => r.items[e.dataset.k].keep = e.checked); };
+  bg.querySelector('#more').onclick = () => { read(); r.items.push({ name: '', price: 0, keep: true }); bg.querySelector('#rows').innerHTML = rows(); };
+  bg.querySelector('#rGo').onclick = () => {
+    read(); const store = bg.querySelector('#rS').value.trim(), date = bg.querySelector('#rD').value || today(); let n = 0;
+    for (const it of r.items.filter(i => i.keep && i.name.trim())) { if (it.price > 0) addPrice(it.name, it.price, store, date); put('pantry', { id: keyOf(it.name), name: titleCase(it.name.trim()) }); n++; }
+    const total = num(bg.querySelector('#rT').value) || round2(r.items.filter(i => i.keep).reduce((s, i) => s + i.price, 0));
+    if (bg.querySelector('#rX').checked && total > 0) put('tx', { id: newId(), date, amt: -total, acct: bg.querySelector('#rA').value, cat: 'Groceries', note: store || 'Groceries', by: Me.uid });
+    foodTab = 'prices'; done(`Saved ${n} item${n === 1 ? '' : 's'}`);
+  };
+}
+
+/* --- family, lock, backup --- */
+window.Invite = async () => {
+  const bg = sheet(`<h2>Invite your partner</h2><div class="center" style="margin:14px 0"><span class="spin"></span></div>`);
+  try {
+    const code = await makeInvite(); const link = location.origin + location.pathname + '#join=' + code;
+    bg.querySelector('.sheet').innerHTML = `<div class="grab"></div><h2>Invite your partner</h2>
+      <p>1. Send them this link. It works once, for 2 days.</p>
+      <div class="note" style="word-break:break-all;font-size:13px">${esc(link)}</div>
+      <div class="row" style="margin-top:8px"><button class="btn small grow" id="cp">Copy link</button>${navigator.share ? '<button class="btn small ghost grow" id="sh">Share</button>' : ''}</div>
+      <p style="margin-top:16px">2. Tell them the <b>family secret</b> in person or on a call. Don’t send it in the same message as the link.</p>
+      <p class="muted tiny">They sign in with their own Google or email, open the link, and type the family secret. Then you both see the same screen.</p>`;
+    bg.querySelector('#cp').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link copied'));
+    bg.querySelector('#sh')?.addEventListener('click', () => navigator.share({ title: 'Home Purse', text: 'Join our Home Purse', url: link }).catch(() => {}));
+  } catch (e) { console.warn(e); closeSheet(); toast('Couldn’t make an invite. Check your connection.'); }
+};
+window.SetAsk = on => { localStorage.setItem('hp-ask', on ? '1' : '0'); if (on) keyStore('delete', Home.id).catch(() => {}); else keyStore('put', Home.id, Home.key).catch(() => {}); toast(on ? 'The app will ask for the secret each time' : 'This phone will remember the secret'); };
+window.Lock = async () => { await flush().catch(() => {}); const hid = Home.id; await keyStore('delete', hid).catch(() => {}); closeHome(); showUnlock(hid); };
+window.Backup = () => {
+  const blob = new Blob([JSON.stringify({ app: 'Home Purse', saved: new Date().toISOString(), data: V }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'home-purse-' + today() + '.json'; a.click();
+  toast('Saved. This copy is not locked, so keep it somewhere private.');
+};
+window.LeaveFamily = async () => {
+  const members = Home.doc?.members || []; const alone = members.length <= 1;
+  if (!confirm(alone ? 'Delete all your family’s Home Purse data? This can’t be undone.' : 'Leave this family? You won’t see its money any more.')) return;
+  const { fs, db } = await fb();
+  try {
+    if (alone) { for (const p of Object.keys(Home.raw)) await fs.deleteDoc(fs.doc(db, 'hp_homes', Home.id, 'vault', p)); await fs.deleteDoc(fs.doc(db, 'hp_homes', Home.id)); }
+    else await fs.updateDoc(fs.doc(db, 'hp_homes', Home.id), { members: fs.arrayRemove(Me.uid), ...(Home.doc.owner === Me.uid ? { owner: members.find(u => u !== Me.uid) } : {}) });
+    await fs.deleteDoc(fs.doc(db, 'hp_users', Me.uid));
+  } catch (e) { console.warn(e); return toast('Couldn’t do that. Check your connection.'); }
+  await keyStore('clear').catch(() => {}); closeHome(); location.hash = ''; boot();
+};
+
+/* =====================================================================
+   Start-up screens: sign in → family → unlock
+   ===================================================================== */
+const logo = `<img class="logo" src="icons/icon-192.png" alt="">`;
+function showSignIn(){
+  screen(`${logo}<h1 class="center">Home Purse</h1><p class="center muted">Your family’s money in one place: accounts, bills, savings, groceries and meals. Private and shared with the people you choose.</p>
+    <button class="btn gbtn full" style="margin-top:18px" onclick="signInGoogle()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <div class="or">or with email</div>
+    <form id="ef"><input class="fld" type="email" id="em" placeholder="Email" autocomplete="email" required><div class="sp"></div>
+    <input class="fld" type="password" id="pw" placeholder="Password (8+ characters)" autocomplete="current-password" required minlength="6"><div class="sp"></div>
+    <div class="two"><button class="btn" type="submit">Sign in</button><button class="btn ghost" type="button" id="mk">Create account</button></div></form>
+    <p class="center"><a href="#" id="fg" class="muted tiny">Forgot password?</a></p>
+    <p class="center muted tiny" style="margin-top:18px">🔒 Your money details are locked on your phone before they’re saved.</p>`);
+  const em = $('#em'), pw = $('#pw');
+  $('#ef').onsubmit = e => { e.preventDefault(); signInEmail(em.value.trim(), pw.value, false); };
+  $('#mk').onclick = () => { if (!em.value || !pw.value) return toast('Type an email and a password first'); signInEmail(em.value.trim(), pw.value, true); };
+  $('#fg').onclick = e => { e.preventDefault(); resetPass(em.value.trim()); };
+}
+function showStart(joinCode){
+  screen(`${logo}<h1 class="center">Welcome${Me.name ? ', ' + esc(Me.name) : ''}</h1>
+    <div class="card"><h2>Join your family</h2><p class="muted">Got an invite link or code from your partner?</p>
+      <input class="fld" id="jc" placeholder="Invite code" value="${esc(joinCode || '')}" autocapitalize="characters"><div class="sp"></div>
+      <input class="fld" id="js" type="password" placeholder="Family secret" autocomplete="off"><div class="sp"></div>
+      <button class="btn full" id="jGo">Join</button></div>
+    ${joinCode ? '' : `<div class="card"><h2>Start a new family purse</h2>
+      <label class="f">Your name</label><input class="fld" id="sn" value="${esc(Me.name)}" placeholder="Your first name">
+      <label class="f">Make a family secret</label><input class="fld" id="s1" type="password" placeholder="At least 10 characters" autocomplete="new-password">
+      <div class="sp"></div><input class="fld" id="s2" type="password" placeholder="Type it again" autocomplete="new-password">
+      <div class="note coral tiny" style="margin-top:10px">The family secret locks all your money details. Pick something long you’ll both remember, like a short sentence, and write it down somewhere safe at home. <b>If it’s forgotten, the data can’t be opened by anyone, not even us.</b></div>
+      <div class="sp"></div><button class="btn full gold" id="sGo">Start</button></div>`}
+    <p class="center"><a href="#" class="muted tiny" onclick="event.preventDefault();signOut()">Sign out</a></p>`);
+  $('#jGo').onclick = async () => {
+    const b = $('#jGo'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try { const hid = await joinHome($('#jc').value); const key = await tryUnlock(hid, $('#js').value); history.replaceState(null, '', location.pathname); await openHome(hid, key); afterOpen(); if (!getSet('name:' + Me.uid, '')) putSet('name:' + Me.uid, Me.name || 'Partner'); toast('You’re in! You now see the family’s money.'); }
+    catch (e) { console.warn(e); b.disabled = false; b.textContent = 'Join'; toast(e.message === 'secret' ? 'That family secret doesn’t match' : e.message === 'code' ? 'Check the invite code' : 'That invite didn’t work. It may be used or older than 2 days. Ask for a new one.'); }
+  };
+  $('#sGo')?.addEventListener('click', async () => {
+    const s1 = $('#s1').value, s2 = $('#s2').value;
+    if (s1.length < 10) return toast('Make the family secret at least 10 characters'); if (s1 !== s2) return toast('The two secrets don’t match');
+    const b = $('#sGo'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Setting up…';
+    try { await createHome($('#sn').value.trim(), s1); afterOpen(); } catch (e) { console.warn(e); b.disabled = false; b.textContent = 'Start'; toast('Couldn’t set up. Check your connection.'); }
+  });
+}
+function showUnlock(hid){
+  screen(`${logo}<h1 class="center">Welcome back${Me.name ? ', ' + esc(Me.name) : ''}</h1><p class="center muted">Type your family secret to open Home Purse.</p>
+    <form id="uf"><input class="fld" id="us" type="password" placeholder="Family secret" autocomplete="current-password"><div class="sp"></div><button class="btn full">Open</button></form>
+    <p class="center"><a href="#" class="muted tiny" onclick="event.preventDefault();signOut()">Sign out</a></p>`);
+  setTimeout(() => $('#us')?.focus(), 50);
+  $('#uf').onsubmit = async e => {
+    e.preventDefault(); const b = $('#uf button'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try { const key = await tryUnlock(hid, $('#us').value); await openHome(hid, key); afterOpen(); }
+    catch (err) { b.disabled = false; b.textContent = 'Open'; toast(err.message === 'secret' ? 'That family secret doesn’t match' : 'Couldn’t open. Check your connection.'); }
+  };
+}
+function afterOpen(){ if (!location.hash.startsWith('#') || location.hash.startsWith('#join=')) location.hash = '#home'; const n = autoRecord(); if (n) toast(`Added ${n} automatic payment${n > 1 ? 's' : ''}`); route(); }
+
+let booted = false;
+async function boot(){
+  screen(`${logo}<div class="center"><span class="spin"></span></div>`);
+  const joinCode = (location.hash.match(/^#join=([A-Z0-9-]+)/i) || [])[1] || '';
+  try {
+    const { auth, au, fs, db } = await fb();
+    if (localStorage.getItem('hp-redirect')) { localStorage.removeItem('hp-redirect'); await auth.getRedirectResult(au).catch(e => toast(authMsg(e))); }
+    await au.authStateReady();
+    if (!booted) { booted = true; auth.onAuthStateChanged(au, u => { if (u && u.uid !== Me.uid) boot(); }); }
+    const u = au.currentUser;
+    if (!u || u.isAnonymous) return showSignIn();
+    Object.assign(Me, { uid: u.uid, email: u.email || '', name: (u.displayName || '').split(' ')[0] });
+    const mine = (await fs.getDoc(fs.doc(db, 'hp_users', u.uid)).catch(() => null))?.data();
+    if (!mine?.home || joinCode) return showStart(joinCode);
+    const saved = askEveryTime() ? null : await keyStore('get', mine.home).catch(() => null);
+    if (saved) { try { const snap = await fs.getDoc(fs.doc(db, 'hp_homes', mine.home)); await unlock(snap.data().check, saved); await openHome(mine.home, saved); return afterOpen(); } catch (e) { console.warn(e); } }
+    showUnlock(mine.home);
+  } catch (e) { console.warn(e); screen(`${logo}<h2 class="center">Couldn’t start</h2><p class="center muted">Check your internet connection and try again.</p><button class="btn full" onclick="boot()">Try again</button>`); }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!window.__HP_TEST) boot();
+</script>
+</body>
+</html>
