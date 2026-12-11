@@ -57,7 +57,8 @@ p{margin:0 0 10px}
 .example{opacity:.45;pointer-events:none;user-select:none;position:relative}
 .example .tag{position:absolute;top:-11px;right:14px;background:var(--coral);color:#FFFFFF;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
 .empty{text-align:center;padding:8px 4px 4px}
-.chip{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:var(--sun);color:var(--blue)}
+.chip.ready{background:var(--blue);color:#FFFFFF}
+.chip{flex:none;display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:var(--sun);color:var(--blue)}
 .formats{display:grid;grid-template-columns:1fr;gap:12px}
 .fmt{text-align:left;cursor:pointer;margin:0}
 .fmt p{margin:4px 0 0;font-size:.88rem;color:var(--muted)}
@@ -150,7 +151,7 @@ const FORMATS = [
       ['honest', 'Who it’s not for (keeps it honest)', 'It takes effort at the start. If you’re not willing to put that in, this isn’t for you.'],
       ['offer', 'The offer', 'If you don’t know where to start, start here. The guide is just US$10.'],
       ['kw', 'Comment keyword', 'HOME', 'short']],
-    build: f => [`If you're ${f.who}, I need you to hear this.`, f.feel, f.story, f.help, f.honest, `${f.offer} Comment ${up(f.kw)} and I'll send you the link.`] },
+    build: f => [f.who ? `If you're ${f.who}, I need you to hear this.` : '', f.feel, f.story, f.help, f.honest, `${f.offer}${f.kw ? ` Comment ${up(f.kw)} and I'll send you the link.` : ''}`] },
   { id: 'story', name: 'Storytime', blurb: 'Open with the juicy bit, tell it like you’re talking to a friend, end on a twist. Sell only in the last line.',
     fields: [
       ['open', 'The juicy opener (one line)', 'So my cousin really thought nobody would find out what she was selling from her bedroom.'],
@@ -166,7 +167,7 @@ const FORMATS = [
       ['truth', 'The truth', 'What you need is one clear product and a simple way for people to buy it.'],
       ['step', 'One step they can take today', 'Write down the question people ask you most. That’s your first product.'],
       ['kw', 'Comment keyword (optional)', 'START', 'short']],
-    build: f => [`Stop believing that ${f.myth}.`, f.why, `Here's the truth. ${f.truth}`, f.step, f.kw ? `Comment ${up(f.kw)} and I'll send you the next step.` : ''] },
+    build: f => [f.myth ? `Stop believing that ${f.myth}.` : '', f.why, f.truth ? `Here's the truth. ${f.truth}` : '', f.step, f.kw ? `Comment ${up(f.kw)} and I'll send you the next step.` : ''] },
   { id: 'tips', name: 'Three quick tips', blurb: 'An easy list video. Say the promise, give three tips, then the call to action.',
     fields: [
       ['topic', 'Three things for…', 'getting your first sale from your phone', 'short'],
@@ -174,7 +175,7 @@ const FORMATS = [
       ['t2', 'Tip 2', 'Put the price in the post so nobody has to ask.'],
       ['t3', 'Tip 3', 'Post every day for two weeks before you judge it.'],
       ['cta', 'Call to action', 'Save this so you don’t forget, and follow for part two.']],
-    build: f => [`Three things for ${f.topic}.`, `One. ${f.t1}`, `Two. ${f.t2}`, `Three. ${f.t3}`, f.cta] },
+    build: f => [f.topic ? `Three things for ${f.topic}.` : '', f.t1 ? `One. ${f.t1}` : '', f.t2 ? `Two. ${f.t2}` : '', f.t3 ? `Three. ${f.t3}` : '', f.cta] },
   { id: 'ba', name: 'Before and after', blurb: 'Show where you were, what changed, and where you are now, so they can see themselves in it.',
     fields: [
       ['before', 'Before', 'A year ago I was checking my bank balance before buying groceries.'],
@@ -182,7 +183,7 @@ const FORMATS = [
       ['after', 'After', 'Now I get orders from people I’ve never met, even while I’m with my kids.'],
       ['you', 'How they can do it too', 'You don’t need a shop or a big following. You need one thing people want and a link.'],
       ['kw', 'Comment keyword', 'READY', 'short']],
-    build: f => [f.before, f.turn, f.after, f.you, `Comment ${up(f.kw)} and I'll show you where to start.`] }
+    build: f => [f.before, f.turn, f.after, f.you, f.kw ? `Comment ${up(f.kw)} and I'll show you where to start.` : ''] }
 ];
 function up(s){ return String(s || '').trim().toUpperCase(); }
 const HOOKS = [
@@ -196,10 +197,10 @@ const HOOKS = [
 const app = $('#app');
 function route(){
   stopPrompter();
-  const [v, a] = (location.hash.slice(1) || 'home').split('/');
+  const [v, a, b] = (location.hash.slice(1) || 'home').split('/');
   document.querySelectorAll('#nav a').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $('#nav').style.display = v === 'prompt' ? 'none' : '';
-  ({ home, new: chooser, build, edit, prompt, me }[v] || home)(a ? decodeURIComponent(a) : '');
+  ({ home, new: chooser, build, edit, prompt, me }[v] || home)(a ? decodeURIComponent(a) : '', b ? decodeURIComponent(b) : '');
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -212,22 +213,26 @@ function header(){
 function home(){
   const list = live();
   const q = home.q || '';
-  const shown = q ? list.filter(s => (s.title + ' ' + s.text).toLowerCase().includes(q.toLowerCase())) : list;
+  const f = home.f || 'all', nd = list.filter(s => s.status !== 'ready').length;
+  const shown = list.filter(s => f === 'all' || (f === 'draft') === (s.status !== 'ready')).filter(s => !q || (s.title + ' ' + s.text).toLowerCase().includes(q.toLowerCase()));
   app.innerHTML = `<div class="wrap">${header()}
     <div class="label">Your scripts</div>
     <h1>Say it in <span>one take</span></h1>
     <p class="muted">Write your talking head scripts here, then read them on the teleprompter while you film.</p>
     ${list.length > 3 ? `<input class="search" id="q" type="search" placeholder="Search your scripts" value="${esc(q)}">` : ''}
-    <div id="list">${list.length ? shown.map(card).join('') || '<p class="muted">No scripts match that.</p>' : emptyState()}</div>
+    ${list.length ? `<div class="seg" style="margin:4px 0 14px">${[['all', 'All ' + list.length], ['draft', 'Drafts ' + nd], ['ready', 'Ready ' + (list.length - nd)]].map(([k, l]) => `<button data-fl="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
+    <div id="list">${list.length ? shown.map(card).join('') || `<p class="muted">${f === 'draft' ? 'No drafts right now.' : f === 'ready' ? 'Nothing marked ready yet. Open a script and tap Ready to film.' : 'No scripts match that.'}</p>` : emptyState()}</div>
   </div>`;
   app.querySelectorAll('[data-open]').forEach(el => el.onclick = e => { if (e.target.closest('[data-read]')) return; location.hash = '#edit/' + el.dataset.open; });
   app.querySelectorAll('[data-read]').forEach(b => b.onclick = () => location.hash = '#prompt/' + b.dataset.read);
+  app.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { home.f = b.dataset.fl; home(); });
   const qi = $('#q'); if (qi) qi.oninput = () => { home.q = qi.value; const p = qi.selectionStart; home(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#startNew')?.addEventListener('click', () => location.hash = '#new');
 }
 function card(s){
+  const dr = s.status !== 'ready';
   return `<div class="card script" data-open="${s.id}">
-    <h2>${esc(s.title || 'Untitled script')}</h2>
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h2>${esc(s.title || 'Untitled script')}</h2><span class="chip ${dr ? '' : 'ready'}">${dr ? 'Draft' : 'Ready'}</span></div>
     <div class="meta">${words(s.text)} words · about ${dur(s.text)} · ${new Date(s.updated).toLocaleDateString([], { day: 'numeric', month: 'short' })}</div>
     <div class="snip">${esc(s.text) || '<span class="muted">Nothing written yet</span>'}</div>
     <div class="row"><button class="btn blue sm" data-read="${s.id}">▶ Read it</button><span class="small muted">Tap the card to edit</span></div></div>`;
@@ -255,14 +260,15 @@ function chooser(){
   });
 }
 function newScript(title, text){
-  const now = Date.now(); const s = { id: uid8(), title, text, caption: '', created: now, updated: now };
+  const now = Date.now(); const s = { id: uid8(), title, text, caption: '', status: 'draft', created: now, updated: now };
   S.scripts[s.id] = s; save(); return s;
 }
 
 const draft = {};
-function build(fid){
+function build(fid, sid){
   const F = FORMATS.find(f => f.id === fid); if (!F) return chooser();
-  const d = draft[fid] ||= {};
+  const own = sid && S.scripts[sid] && !S.scripts[sid].del ? S.scripts[sid] : null;
+  const d = own ? (draft['s' + sid] ||= Object.assign({ _title: own.title }, own.build?.d || {})) : (draft[fid] ||= {});
   app.innerHTML = `<div class="wrap">${header()}
     <div class="label">${esc(F.name)}</div>
     <p class="muted">${esc(F.blurb)} The grey text is only an example. Write it your way, the way you talk.</p>
@@ -272,7 +278,9 @@ function build(fid){
         ? `<input id="f-${k}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(d[k] || '')}">`
         : `<textarea id="f-${k}" data-k="${k}" rows="3" style="min-height:84px" placeholder="${esc(ph)}">${esc(d[k] || '')}</textarea>`}</div>`).join('')}
       <div><label>Your script so far</label><div class="preview" id="pv"></div><div class="stats" id="pst"></div></div>
-      <button class="btn block" id="mk">Save script</button>
+      <button class="btn block" id="mk">Done, save my script</button>
+      <button class="btn ghost block" id="dr">Save as draft</button>
+      <p class="small muted" style="text-align:center;margin-top:-6px">Not finished? Save it as a draft and come back to these questions any time.</p>
     </div></div>`;
   const text = () => { const missing = F.fields.some(([k, , , sz]) => sz === 'short' && !/optional/.test(F.fields.find(f => f[0] === k)[1]) && !(d[k] || '').trim()); return { t: F.build(Object.fromEntries(F.fields.map(([k]) => [k, (d[k] || '').trim()]))).map(x => x.trim()).filter(Boolean).join('\n\n'), missing }; };
   const refresh = () => { const { t } = text(); const has = F.fields.some(([k]) => (d[k] || '').trim()); $('#pv').textContent = has ? t : 'Start answering above and your script builds here.'; $('#pst').textContent = has ? `${words(t)} words · about ${dur(t)} to say` : ''; };
@@ -283,7 +291,19 @@ function build(fid){
     const { t, missing } = text();
     if (!F.fields.some(([k]) => (d[k] || '').trim())) return toast('Answer at least one question first');
     if (missing) return toast('Fill in the short boxes too, so your script reads right');
-    const s = newScript(($('#bt').value || '').trim() || F.name, t); delete draft[fid]; toast('Script saved'); location.hash = '#edit/' + s.id;
+    const s = keep(t, 'ready'); toast('Script saved'); location.hash = '#edit/' + s.id;
+  };
+  const keep = (t, status) => {
+    const title = ($('#bt').value || '').trim() || F.name, answers = Object.fromEntries(F.fields.map(([k]) => [k, d[k] || '']));
+    let s = own;
+    if (s) Object.assign(s, { title, text: t, updated: Date.now() }); else s = newScript(title, t);
+    s.status = status; s.build = status === 'draft' ? { fid, d: answers } : null; save();
+    delete draft[fid]; if (own) delete draft['s' + own.id];
+    return s;
+  };
+  $('#dr').onclick = () => {
+    if (!F.fields.some(([k]) => (d[k] || '').trim()) && !($('#bt').value || '').trim()) return toast('Write something first, even just a name');
+    keep(text().t, 'draft'); toast('Saved as a draft'); location.hash = '#home';
   };
   refresh();
 }
@@ -295,6 +315,9 @@ function edit(id){
     <div class="label">Edit script</div>
     <div class="stack">
       <div><label for="et">Script name</label><input id="et" value="${esc(s.title)}" placeholder="Untitled script"></div>
+      <div><label>Status</label><div class="seg"><button data-stt="draft" class="${s.status !== 'ready' ? 'on' : ''}">Draft</button><button data-stt="ready" class="${s.status === 'ready' ? 'on' : ''}">Ready to film</button></div>
+        <div class="small muted" style="margin-top:6px" id="svd">Saved on this phone${S.acct?.uid ? ' and in your account' : ''} as you type.</div></div>
+      ${s.build && FORMATS.find(f => f.id === s.build.fid) ? `<button class="btn ghost block" id="cont">Keep answering the ${esc(FORMATS.find(f => f.id === s.build.fid).name)} questions</button>` : ''}
       <div><div class="row" style="justify-content:space-between;margin-bottom:6px"><label for="ex" style="margin:0">What you’ll say</label><button class="link small" id="hk">+ Add a hook</button></div>
         <textarea id="ex" placeholder="Type or paste your script. Leave a blank line between parts so it’s easy to read on the teleprompter.">${esc(s.text)}</textarea>
         <div class="stats" id="st"></div></div>
@@ -305,13 +328,16 @@ function edit(id){
     </div></div>`;
   const ex = $('#ex'), et = $('#et'), ec = $('#ec');
   const stat = () => $('#st').textContent = `${words(ex.value)} words · about ${dur(ex.value)} at ${S.prefs.wpm} words a minute`;
-  let t; const put = () => { clearTimeout(t); t = setTimeout(() => { s.title = et.value; s.text = ex.value; s.caption = ec.value; s.updated = Date.now(); save(); }, 400); };
+  let t; const put = () => { clearTimeout(t); t = setTimeout(() => { if (s.text !== ex.value) s.build = null; s.title = et.value; s.text = ex.value; s.caption = ec.value; s.updated = Date.now(); save(); }, 400); };
   [ex, et, ec].forEach(el => el.addEventListener('input', () => { grow(el); stat(); put(); }));
   grow(ex); grow(ec); stat();
-  const flush = () => { clearTimeout(t); if (s.title !== et.value || s.text !== ex.value || (s.caption || '') !== ec.value) { s.title = et.value; s.text = ex.value; s.caption = ec.value; s.updated = Date.now(); save(); } };
+  const flush = () => { clearTimeout(t); if (s.title !== et.value || s.text !== ex.value || (s.caption || '') !== ec.value) { if (s.text !== ex.value) s.build = null; s.title = et.value; s.text = ex.value; s.caption = ec.value; s.updated = Date.now(); save(); } };
   edit.flush = flush;
   $('#go').onclick = () => { flush(); if (!words(ex.value)) return toast('Write your script first'); location.hash = '#prompt/' + id; };
   $('#cp').onclick = () => copy(ex.value, 'Script copied');
+  app.querySelectorAll('[data-stt]').forEach(b => b.onclick = () => { flush(); s.status = b.dataset.stt; s.updated = Date.now(); save();
+    app.querySelectorAll('[data-stt]').forEach(x => x.classList.toggle('on', x === b)); toast(s.status === 'ready' ? 'Marked ready to film' : 'Saved as a draft'); });
+  $('#cont')?.addEventListener('click', () => { flush(); location.hash = '#build/' + s.build.fid + '/' + s.id; });
   $('#cc').onclick = () => ec.value.trim() ? copy(ec.value, 'Caption copied') : toast('Write a caption first');
   $('#dup').onclick = () => { flush(); const n = newScript((s.title || 'Script') + ' (copy)', s.text); n.caption = s.caption; save(); toast('Copy made'); location.hash = '#edit/' + n.id; };
   $('#del').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for good'; return; }
