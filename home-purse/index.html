@@ -198,7 +198,7 @@ const merchantKey = t => keyOf(t).replace(/\d+/g, '').split(' ').filter(w => w.l
 function learnCat(note, cat){ const k = merchantKey(note); if (k) put('rules', { id: k, cat }); }
 
 /* ---------- accounts & balances ---------- */
-const KINDS = { chequing:['Everyday / chequing','💳'], savings:['Savings','🐷'], cash:['Cash','💵'], credit:['Credit card','🧾'], loan:['Loan','🏦'] };
+const KINDS = { chequing:['Spending / everyday','💳'], savings:['Savings','🐷'], cash:['Cash','💵'], credit:['Credit card','🧾'], loan:['Loan','🏦'] };
 const owes = a => a.kind === 'credit' || a.kind === 'loan';
 function balance(a){
   let b = num(a.start);
@@ -210,18 +210,32 @@ function balance(a){
 }
 // For credit cards and loans the balance is what you owe (shown as a positive number to pay back).
 const owing = a => round2(-balance(a));
+// A savings goal can be linked to a savings sub-account, then what's saved is that account's balance.
+const savedOf = g => { const a = g.acct && V.accounts[g.acct]; return a && !a.del ? Math.max(0, balance(a)) : num(g.saved); };
+const BANKS = ['CIBC Caribbean','Republic Bank','RBC Royal Bank','First Citizens','Sagicor','Barbados Public Workers Credit Union','COB Credit Union','City of Bridgetown Credit Union','Teachers Credit Union','Credit union','Cash at home'];
+const bankOf = a => (a.bank || '').trim() || 'Other accounts';
+function byBank(list){ const g = {}; for (const a of list) (g[bankOf(a)] = g[bankOf(a)] || []).push(a); return Object.entries(g); }
 function totals(){
-  let have = 0, owe = 0, spend = 0;
+  let have = 0, owe = 0, spend = 0, saved = 0;
   for (const a of live('accounts')) {
-    if (owes(a)) owe += Math.max(0, owing(a)); else { have += balance(a); if (a.kind !== 'savings') spend += balance(a); }
+    if (owes(a)) owe += Math.max(0, owing(a)); else { have += balance(a); if (a.kind === 'savings') saved += balance(a); else spend += balance(a); }
   }
   for (const l of live('loans')) if (!l.acct) owe += num(l.bal);
-  return { have: round2(have), owe: round2(owe), spend: round2(spend) };
+  return { have: round2(have), owe: round2(owe), spend: round2(spend), saved: round2(saved) };
 }
 
 /* ---------- bills & paydays ---------- */
-const REPEATS = { once:'Once', weekly:'Every week', fortnightly:'Every 2 weeks', monthly:'Every month', yearly:'Every year' };
+const REPEATS = { once:'Once', weekly:'Every week', fortnightly:'Every 2 weeks', monthly:'Every month', gov:'Barbados government pay days', yearly:'Every year' };
+// Monthly salary dates from the Barbados Treasury Department (treasury.gov.bb, Pay Days 2026 and 2027).
+const GOV_PAY = ['2026-01-23','2026-02-25','2026-03-25','2026-04-24','2026-05-26','2026-06-25','2026-07-24','2026-08-25','2026-09-25','2026-10-26','2026-11-25','2026-12-18',
+  '2027-01-25','2027-02-25','2027-03-24','2027-04-26','2027-05-25','2027-06-24','2027-07-26','2027-08-25','2027-09-24','2027-10-25','2027-11-25','2027-12-20'];
+function nextGov(after){
+  const hit = GOV_PAY.find(d => d > after); if (hit) return hit;
+  const x = parseYmd(after); x.setDate(1); x.setMonth(x.getMonth() + 1); x.setDate(25); return ymd(x);   // past the published calendar: the 25th until it's updated
+}
+const govFrom = d => GOV_PAY.find(x => x >= d) || nextGov(d);
 function nextDate(d, r){
+  if (r === 'gov') return nextGov(d);
   if (r === 'weekly') return addDays(d, 7);
   if (r === 'fortnightly') return addDays(d, 14);
   const x = parseYmd(d); const day = x.getDate();
@@ -229,12 +243,13 @@ function nextDate(d, r){
   if (r === 'yearly') { x.setFullYear(x.getFullYear()+1); return ymd(x); }
   return null;
 }
-const perMonth = b => num(b.amt) * ({ weekly: 52/12, fortnightly: 26/12, monthly: 1, yearly: 1/12, once: 0 }[b.repeat] ?? 0);
+const perMonth = b => num(b.amt) * ({ weekly: 52/12, fortnightly: 26/12, monthly: 1, gov: 1, yearly: 1/12, once: 0 }[b.repeat] ?? 0);
 function payBill(b, onDate){
   const date = onDate || b.due;
   const isIn = b.kind === 'in';
   put('tx', { id: 'b-' + b.id + '-' + b.due, date, amt: isIn ? num(b.amt) : -num(b.amt), acct: b.acct || firstAccount(), cat: b.cat || (isIn ? 'Income' : guessCat(b.name, false)), note: b.name, by: Me.uid });
-  const n = nextDate(b.due, b.repeat);
+  // A payday is the day the money actually lands, so the next one is counted from that day.
+  const n = nextDate(isIn && b.repeat !== 'gov' ? date : (date > b.due ? date : b.due), b.repeat);
   if (n) put('bills', Object.assign({}, b, { due: n })); else del('bills', b.id);
 }
 // Bills set to "comes out by itself" are recorded on their due date, on whichever family phone opens the app first.
@@ -293,7 +308,7 @@ function plan(){
   const mins = round2(debts.reduce((s, d) => s + d.min, 0));
   const spending = round2(num(getSet('spendWeekly', 0)) * 52 / 12);
   const left = round2(income - bills - mins - spending);
-  const goals = live('goals').filter(g => num(g.saved) < num(g.target));
+  const goals = live('goals').filter(g => savedOf(g) < num(g.target));
   const emergency = goals.find(g => /emergenc|rainy/i.test(g.name));
   const cushion = round2(bills + mins + spending);
   const out = { income, bills, mins, spending, left, steps: [], debts };
@@ -306,13 +321,13 @@ function plan(){
     return out;
   }
   let pot = left; const alloc = [];
-  if (!emergency || num(emergency.saved) < cushion) {
+  if (!emergency || savedOf(emergency) < cushion) {
     const toE = round2(debts.length ? pot * 0.5 : pot * 0.6);
     alloc.push({ to: emergency ? emergency.name : 'Emergency fund', amt: toE, why: `Builds a cushion of one month of bills and spending (${money(cushion)}), so a surprise never goes on a card.` });
     pot -= toE;
   }
   for (const g of goals.filter(g => g !== emergency && g.by)) {
-    const months = Math.max(1, daysBetween(today(), g.by) / 30.4); const need = round2(Math.min(pot, (num(g.target) - num(g.saved)) / months));
+    const months = Math.max(1, daysBetween(today(), g.by) / 30.4); const need = round2(Math.min(pot, (num(g.target) - savedOf(g)) / months));
     if (need > 0) { alloc.push({ to: g.name, amt: need, why: `Reaches ${money(g.target)} by ${niceDate(g.by)}.` }); pot -= need; }
   }
   if (debts.length && pot > 0) {
@@ -478,7 +493,7 @@ function addIncoming(t){
   const b = paydayFor(t);
   if (!b) return false;
   put('tx', Object.assign({}, t, { id: 'b-' + b.id + '-' + b.due, cat: 'Income', note: t.note && !/^money in$/i.test(t.note) ? t.note : b.name }));
-  const n = nextDate(b.due, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
+  const n = nextDate(b.repeat === 'gov' ? (t.date > b.due ? t.date : b.due) : t.date, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
   return true;
 }
 const isDup = t => paydayAlreadyIn(t) || live('tx').some(x => x.date === t.date && round2(x.amt) === round2(t.amt) && keyOf(x.note).slice(0, 12) === keyOf(t.note).slice(0, 12));
@@ -703,9 +718,11 @@ function vHome(){
   } else {
     h += `<div class="card hero"><div class="muted">Safe to spend until payday</div><div class="big">${money(safe)}</div>
       <div class="muted">${safe > 0 ? `About ${money(safe / daysTo)} a day for ${daysTo} day${daysTo > 1 ? 's' : ''}` : 'Bills before payday are more than what’s in your everyday accounts'}${dueBefore ? ` · ${money(dueBefore)} kept for bills` : ''}</div>
-      <div class="row between" style="margin-top:14px"><div><div class="muted tiny">You have</div><b>${money(t.have)}</b></div><div><div class="muted tiny">You owe</div><b>${money(t.owe)}</b></div><div><div class="muted tiny">Payday</div><b>${niceDate(pay)}</b></div></div></div>`;
+      <div class="row between" style="margin-top:14px"><div><div class="muted tiny">Savings</div><b>${money(t.saved)}</b></div><div><div class="muted tiny">You owe</div><b>${money(t.owe)}</b></div><div><div class="muted tiny">Payday</div><b>${niceDate(pay)}</b></div></div></div>`;
   }
   h += `<div class="quick"><button onclick="EditTx()"><span>＋</span>Add spend</button><button onclick="PasteAlert()"><span>📩</span>Bank alert</button><button onclick="ScanBill()"><span>🧾</span>Scan bill</button></div>`;
+  if (accts.length) h += `<div class="row between" style="margin-top:6px"><h2>Accounts</h2><button class="btn small ghost" onclick="EditAccount()">＋ Bank or account</button></div>` + bankCards(accts);
+  if (accts.length && !live('bills').some(b => b.kind === 'in')) h += `<div class="card" style="background:var(--tint)"><h2>💰 Add your paydays</h2><p class="muted">So Home Purse knows how long your money has to last.</p><button class="btn full" onclick="EditBill(null,'in')">＋ Add a payday</button></div>`;
   h += `<div class="card"><div class="row between"><h2>Coming up</h2><a href="#bills" class="muted">All</a></div>`;
   h += soon.length ? `<ul class="list">${soon.slice(0, 5).map(b => billRow(b)).join('')}</ul>`
     : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li></ul></div><button class="btn small ghost" onclick="EditBill()">＋ Add a bill or payday</button>`;
@@ -722,17 +739,21 @@ function vHome(){
 }
 
 /* ---------- Money: accounts + all activity ---------- */
+function acctRow(a){
+  return `<li class="item tap" onclick="location.hash='#account/${a.id}'"><div class="ic">${KINDS[a.kind]?.[1] || '💳'}</div>
+      <div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${KINDS[a.kind]?.[0] || ''}${a.who && a.who !== 'Joint' ? ' · ' + esc(a.who) : ''}${a.last4 ? ' · ending ' + esc(a.last4) : ''}</div></div>
+      <div class="amt ${owes(a) ? 'owe' : ''}">${owes(a) ? 'owe ' + money(owing(a)) : money(balance(a))}</div></li>`;
+}
+function bankCards(accts){
+  return byBank(accts).map(([bank, list]) => { const tot = round2(list.reduce((s, a) => s + balance(a), 0));
+    return `<div class="card"><div class="row between"><h3>🏦 ${esc(bank)}</h3><b class="${tot < 0 ? 'amt owe' : ''}">${money(tot)}</b></div><ul class="list" style="margin-top:4px">${list.map(acctRow).join('')}</ul>
+      <button class="btn small ghost" style="margin-top:6px" onclick="EditAccount(null,${esc(JSON.stringify(bank === 'Other accounts' ? '' : bank))})">＋ Add a sub-account${bank === 'Other accounts' ? '' : ' here'}</button></div>`; }).join('');
+}
 function vMoney(){
   const accts = live('accounts');
-  const groups = {};
-  for (const a of accts) (groups[a.who || 'Joint'] = groups[a.who || 'Joint'] || []).push(a);
-  let h = `<div class="row between"><h1>Money</h1><button class="btn small" onclick="EditAccount()">＋ Account</button></div>`;
+  let h = `<div class="row between"><h1>Money</h1><button class="btn small" onclick="EditAccount()">＋ Bank or account</button></div>`;
   if (!accts.length) h += `<div class="card example">${exampleTag}<ul class="list"><li class="item"><div class="ic">💳</div><div class="grow"><div class="t">Everyday account</div><div class="muted tiny">Joint</div></div><div class="amt">$2,310.55</div></li><li class="item"><div class="ic">🐷</div><div class="grow"><div class="t">Savings</div><div class="muted tiny">Joint</div></div><div class="amt">$5,000.00</div></li></ul></div>`;
-  for (const [who, list] of Object.entries(groups)) {
-    h += `<div class="card"><h3>${esc(who)}</h3><ul class="list">${list.map(a => `<li class="item tap" onclick="location.hash='#account/${a.id}'"><div class="ic">${KINDS[a.kind]?.[1] || '💳'}</div>
-      <div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${KINDS[a.kind]?.[0] || ''}${a.last4 ? ' · ending ' + esc(a.last4) : ''}</div></div>
-      <div class="amt ${owes(a) ? 'owe' : ''}">${owes(a) ? 'owe ' + money(owing(a)) : money(balance(a))}</div></li>`).join('')}</ul></div>`;
-  }
+  h += bankCards(accts);
   h += `<div class="quick"><button onclick="EditTx()"><span>＋</span>Add</button><button onclick="PasteAlert()"><span>📩</span>Bank alert</button><button onclick="ImportCSV()"><span>📄</span>Statement</button></div>`;
   h += `<div class="note tiny">Banks in Barbados don’t offer a safe connection that apps can plug into yet, so nothing can log in to your bank for you. Instead, paste your bank’s text or email alerts, or upload the statement file from online banking, and Home Purse reads them for you. Bills marked “comes out by itself” are added on their own.</div>`;
   h += activityList();
@@ -766,7 +787,7 @@ function vBills(){
   const all = live('bills').sort((a, b) => a.due.localeCompare(b.due));
   const outs = all.filter(b => b.kind !== 'in'), ins = all.filter(b => b.kind === 'in');
   const monthOut = round2(outs.reduce((s, b) => s + perMonth(b), 0)), monthIn = round2(ins.reduce((s, b) => s + perMonth(b), 0));
-  let h = `<div class="row between"><h1>Bills & paydays</h1><button class="btn small" onclick="EditBill()">＋ Add</button></div>`;
+  let h = `<h1>Bills & paydays</h1><div class="two" style="margin-top:12px"><button class="btn small" onclick="EditBill()">＋ Add a bill</button><button class="btn small gold" onclick="EditBill(null,'in')">＋ Add a payday</button></div>`;
   h += `<div class="two" style="margin-top:12px"><div class="card" style="margin:0"><div class="muted tiny">Bills a month</div><h2>${money(monthOut)}</h2></div><div class="card" style="margin:0"><div class="muted tiny">Paydays a month</div><h2 style="color:var(--green)">${money(monthIn)}</h2></div></div>`;
   h += `<div class="card"><h2>Upcoming payments</h2>${outs.length ? `<ul class="list">${outs.map(b => billRow(b)).join('')}</ul>` :
     `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li><li class="item"><div class="ic">📱</div><div class="grow"><div class="t">Phone</div><div class="muted tiny">Mon 21 Dec · Every month</div></div><div class="amt">$95.00</div></li></ul></div>`}</div>`;
@@ -841,8 +862,8 @@ function vPlan(){
     ${live('accounts').filter(a => owes(a) && owing(a) > 0).map(a => `<li class="item tap" onclick="location.hash='#account/${a.id}'"><div class="ic">🧾</div><div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${num(a.apr) ? num(a.apr) + '% · ' : ''}from your accounts</div></div><div class="amt owe">${money(owing(a))}</div></li>`).join('')}</ul>`
     : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">🏦</div><div class="grow"><div class="t">Car loan</div><div class="muted tiny">9.5% · min $650/mo</div></div><div class="amt owe">$18,400.00</div></li></ul></div>`;
   h += `</div><div class="card"><div class="row between"><h2>Savings goals</h2><button class="btn small ghost" onclick="EditGoal()">＋ Add</button></div>`;
-  h += goals.length ? goals.map(g => { const pc = Math.min(100, num(g.saved) / Math.max(1, num(g.target)) * 100);
-      return `<div class="cat-row tap" onclick="EditGoal('${g.id}')"><div class="row between"><b>${esc(g.name)}</b><span class="muted tiny">${money(g.saved)} of ${money(g.target)}${g.by ? ' · by ' + niceDate(g.by) : ''}</span></div><div class="bar blue"><i style="width:${pc}%"></i></div></div>`; }).join('')
+  h += goals.length ? goals.map(g => { const pc = Math.min(100, savedOf(g) / Math.max(1, num(g.target)) * 100);
+      return `<div class="cat-row tap" onclick="EditGoal('${g.id}')"><div class="row between"><b>${esc(g.name)}</b><span class="muted tiny">${money(savedOf(g))} of ${money(g.target)}${g.by ? ' · by ' + niceDate(g.by) : ''}</span></div><div class="bar blue"><i style="width:${pc}%"></i></div>${g.acct && V.accounts[g.acct] ? `<div class="muted tiny" style="margin-top:3px">Fills from ${esc(V.accounts[g.acct].name)}${V.accounts[g.acct].bank ? ' · ' + esc(V.accounts[g.acct].bank) : ''}</div>` : ''}</div>`; }).join('')
     : `<div class="example" style="margin-top:8px">${exampleTag}<div class="row between"><b>Emergency fund</b><span class="muted tiny">$1,200 of $3,000</span></div><div class="bar blue"><i style="width:40%"></i></div></div>`;
   h += `</div>`;
   const cats = spendByCat(30); const maxC = cats[0]?.[1] || 1;
@@ -882,27 +903,34 @@ function whoOpts(sel){
   return ['Joint', ...names].map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
 }
 
-window.EditAccount = id => {
-  const a = id ? V.accounts[id] : { kind: 'chequing', who: 'Joint' };
-  const bg = sheet(`<h2>${id ? 'Edit account' : 'Add an account'}</h2>
-    <label class="f">Name</label><input class="fld" id="aN" value="${esc(a.name || '')}" placeholder="e.g. Republic everyday">
+window.EditAccount = (id, bank) => {
+  const a = id ? V.accounts[id] : { kind: 'chequing', who: 'Joint', bank: bank || '' };
+  const banks = [...new Set(live('accounts').map(x => (x.bank || '').trim()).filter(Boolean).concat(BANKS))];
+  const bg = sheet(`<h2>${id ? 'Edit account' : bank ? 'Add to ' + esc(bank) : 'Add a bank or account'}</h2>
+    <label class="f">Bank or credit union</label><input class="fld" id="aB" list="bankList" value="${esc(a.bank || '')}" placeholder="e.g. CIBC Caribbean"><datalist id="bankList">${banks.map(b => `<option>${esc(b)}</option>`).join('')}</datalist>
+    <label class="f">Account name</label><input class="fld" id="aN" value="${esc(a.name || '')}" placeholder="e.g. Savings, First home savings, Spending">
+    <p class="muted tiny" style="margin:4px 0 0">Has sub-accounts? Add each one under the same bank.</p>
     <label class="f">Type</label><select class="fld" id="aK">${Object.entries(KINDS).map(([k, [l]]) => `<option value="${k}" ${k === a.kind ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <label class="f">Whose</label><select class="fld" id="aW">${whoOpts(a.who)}</select>
     <div class="two"><div><label class="f" id="aSL">Balance now</label><input class="fld" id="aS" inputmode="decimal" placeholder="0.00" value="${id ? (owes(a) ? owing(a) : balance(a)) : ''}"></div>
     <div><label class="f">Last 4 digits</label><input class="fld" id="aL" inputmode="numeric" maxlength="4" placeholder="optional" value="${esc(a.last4 || '')}"></div></div>
     <div class="two" id="aO"><div><label class="f">Interest % a year</label><input class="fld" id="aA" inputmode="decimal" value="${esc(a.apr || '')}"></div><div><label class="f">Minimum a month</label><input class="fld" id="aM" inputmode="decimal" value="${esc(a.min || '')}"></div></div>
     <p class="muted tiny">Only the last 4 digits, never the full number. They help match your bank alerts to the right account.</p>
-    <button class="btn full" id="aGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="aDel">Remove account</button>` : ''}`);
+    <button class="btn full" id="aGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="aDel">Remove account</button>` : `<button class="btn ghost full" style="margin-top:8px" id="aMore">Save and add another</button>`}`);
   const kindSel = bg.querySelector('#aK'); const upd = () => { const o = ['credit','loan'].includes(kindSel.value); bg.querySelector('#aO').classList.toggle('hide', !o); bg.querySelector('#aSL').textContent = o ? 'Amount owed now' : 'Balance now'; };
   kindSel.onchange = upd; upd();
-  bg.querySelector('#aGo').onclick = () => {
+  bg.querySelector('#aN').addEventListener('input', e => { if (!id && /sav|home|house|emergenc|school|christmas|xmas|fund/i.test(e.target.value) && kindSel.value === 'chequing') { kindSel.value = 'savings'; upd(); } });
+  const save = more => {
     const name = bg.querySelector('#aN').value.trim(); if (!name) return toast('Give it a name');
     const kind = kindSel.value; const want = num(bg.querySelector('#aS').value); const signed = ['credit','loan'].includes(kind) ? -Math.abs(want) : want;
-    const item = Object.assign({}, a, { id: a.id || newId(), name, kind, who: bg.querySelector('#aW').value, last4: bg.querySelector('#aL').value.replace(/\D/g, '').slice(0, 4), apr: num(bg.querySelector('#aA').value), min: num(bg.querySelector('#aM').value) });
+    const item = Object.assign({}, a, { id: a.id || newId(), name, kind, bank: bg.querySelector('#aB').value.trim(), who: bg.querySelector('#aW').value, last4: bg.querySelector('#aL').value.replace(/\D/g, '').slice(0, 4), apr: num(bg.querySelector('#aA').value), min: num(bg.querySelector('#aM').value) });
     const txSum = id ? round2(balance(a) - num(a.start)) : 0;
     item.start = round2(signed - txSum);
-    put('accounts', item); done(id ? 'Saved' : 'Account added');
+    put('accounts', item);
+    if (more) { done(); EditAccount(null, item.bank); toast(`${name} added. Add the next one.`); } else done(id ? 'Saved' : `${name} added`);
   };
+  bg.querySelector('#aGo').onclick = () => save(false);
+  bg.querySelector('#aMore')?.addEventListener('click', () => save(true));
   if (id) bg.querySelector('#aDel').onclick = () => { if (confirm('Remove this account? Its activity stays in your history.')) { del('accounts', id); location.hash = '#money'; done('Removed'); } };
 };
 window.FixBalance = id => {
@@ -946,15 +974,22 @@ window.EditBill = (id, kind) => {
   const b = id ? V.bills[id] : { kind: kind || 'out', repeat: 'monthly', due: addDays(today(), 7), acct: firstAccount(), cat: 'Bills & utilities' };
   const isIn = b.kind === 'in';
   const bg = sheet(`<h2>${id ? 'Edit' : isIn ? 'Add a payday' : 'Add a bill'}</h2>
+    ${isIn && !id ? `<button class="btn small ghost full" id="bGov" style="margin-top:10px">🇧🇧 Government monthly salary</button>` : ''}
     <label class="f">Name</label><input class="fld" id="bN" value="${esc(b.name || '')}" placeholder="${isIn ? 'e.g. My salary' : 'e.g. Light bill'}">
     <div class="two"><div><label class="f">Amount</label><input class="fld" id="bA" inputmode="decimal" value="${esc(b.amt || '')}" placeholder="0.00"></div>
-    <div><label class="f">Next date</label><input class="fld" type="date" id="bD" value="${b.due}"></div></div>
+    <div><label class="f">${isIn ? 'Next payday' : 'Next date'}</label><input class="fld" type="date" id="bD" value="${b.due}"></div></div>
     <label class="f">Repeats</label><select class="fld" id="bR">${Object.entries(REPEATS).map(([k, l]) => `<option value="${k}" ${k === b.repeat ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <label class="f">${isIn ? 'Goes into' : 'Paid from'}</label><select class="fld" id="bF">${acctOpts(b.acct)}</select>
     ${isIn ? '' : `<label class="f">Type</label><select class="fld" id="bC">${catOpts(b.cat)}</select>`}
     <label class="chk" style="margin-top:14px"><input type="checkbox" id="bAuto" ${b.auto ? 'checked' : ''}> ${isIn ? 'Paid in by itself (add it on the day)' : 'Comes out by itself (add it on the day)'}</label>
-    ${isIn ? '<p class="muted tiny">If pay lands early, paste the bank’s alert and Home Purse marks this payday as in, so it’s never counted twice.</p>' : ''}
+    ${isIn ? '<p class="muted tiny">Your payday is the day the money lands. When your bank alert comes in, paste it (or tap Got it) and that becomes the payday. It’s never counted twice, and the next one is counted from that day.</p>' : ''}
     <div class="sp"></div><button class="btn full" id="bGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="bDel">Remove</button>` : ''}`);
+  bg.querySelector('#bR').addEventListener('change', e => { if (e.target.value === 'gov') bg.querySelector('#bD').value = govFrom(today()); });
+  bg.querySelector('#bGov')?.addEventListener('click', () => {
+    bg.querySelector('#bN').value = (myName() ? myName() + '’s ' : '') + 'government salary'; bg.querySelector('#bR').value = 'gov'; bg.querySelector('#bAuto').checked = false;
+    bg.querySelector('#bD').value = govFrom(today());
+    bg.querySelector('#bA').focus(); toast('Pay dates filled in from the Treasury calendar. Now type the amount.');
+  });
   bg.querySelector('#bGo').onclick = () => {
     const name = bg.querySelector('#bN').value.trim(), amt = num(bg.querySelector('#bA').value); if (!name || !amt) return toast('Add a name and amount');
     put('bills', Object.assign({}, b, { id: b.id || newId(), name, amt: Math.abs(amt), due: bg.querySelector('#bD').value || today(), repeat: bg.querySelector('#bR').value, acct: bg.querySelector('#bF').value, cat: isIn ? 'Income' : bg.querySelector('#bC').value, auto: bg.querySelector('#bAuto').checked }));
@@ -984,11 +1019,13 @@ window.EditGoal = id => {
     <label class="f">Name</label><input class="fld" id="gN" value="${esc(g.name || '')}" placeholder="e.g. Emergency fund">
     <div class="two"><div><label class="f">Target</label><input class="fld" id="gT" inputmode="decimal" value="${esc(g.target || '')}" placeholder="0.00"></div>
     <div><label class="f">Saved so far</label><input class="fld" id="gS" inputmode="decimal" value="${esc(g.saved || '')}" placeholder="0.00"></div></div>
+    <label class="f">Savings account it lives in (optional)</label><select class="fld" id="gA"><option value="">None, I’ll type what’s saved</option>${live('accounts').filter(a => !owes(a)).map(a => `<option value="${a.id}" ${a.id === g.acct ? 'selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select>
+    <p class="muted tiny" style="margin:4px 0 0">Pick one and the goal fills up by itself from that account’s balance.</p>
     <label class="f">By (optional)</label><input class="fld" type="date" id="gB" value="${esc(g.by || '')}">
     <div class="sp"></div><button class="btn full" id="gGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="gDel">Remove</button>` : ''}`);
   bg.querySelector('#gGo').onclick = () => {
     const name = bg.querySelector('#gN').value.trim(); if (!name) return toast('Give it a name');
-    put('goals', Object.assign({}, g, { id: g.id || newId(), name, target: num(bg.querySelector('#gT').value), saved: num(bg.querySelector('#gS').value), by: bg.querySelector('#gB').value })); done('Saved');
+    put('goals', Object.assign({}, g, { id: g.id || newId(), name, target: num(bg.querySelector('#gT').value), saved: num(bg.querySelector('#gS').value), acct: bg.querySelector('#gA').value, by: bg.querySelector('#gB').value })); done('Saved');
   };
   if (id) bg.querySelector('#gDel').onclick = () => { del('goals', id); done('Removed'); };
 };
