@@ -234,7 +234,8 @@ function payBill(b, onDate){
   const date = onDate || b.due;
   const isIn = b.kind === 'in';
   put('tx', { id: 'b-' + b.id + '-' + b.due, date, amt: isIn ? num(b.amt) : -num(b.amt), acct: b.acct || firstAccount(), cat: b.cat || (isIn ? 'Income' : guessCat(b.name, false)), note: b.name, by: Me.uid });
-  const n = nextDate(b.due, b.repeat);
+  // A payday is the day the money actually lands, so the next one is counted from that day.
+  const n = nextDate(isIn ? date : b.due, b.repeat);
   if (n) put('bills', Object.assign({}, b, { due: n })); else del('bills', b.id);
 }
 // Bills set to "comes out by itself" are recorded on their due date, on whichever family phone opens the app first.
@@ -478,7 +479,7 @@ function addIncoming(t){
   const b = paydayFor(t);
   if (!b) return false;
   put('tx', Object.assign({}, t, { id: 'b-' + b.id + '-' + b.due, cat: 'Income', note: t.note && !/^money in$/i.test(t.note) ? t.note : b.name }));
-  const n = nextDate(b.due, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
+  const n = nextDate(t.date, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
   return true;
 }
 const isDup = t => paydayAlreadyIn(t) || live('tx').some(x => x.date === t.date && round2(x.amt) === round2(t.amt) && keyOf(x.note).slice(0, 12) === keyOf(t.note).slice(0, 12));
@@ -957,12 +958,12 @@ window.EditBill = (id, kind) => {
     ${isIn && !id ? `<button class="btn small ghost full" id="bGov" style="margin-top:10px">🇧🇧 Government monthly salary</button>` : ''}
     <label class="f">Name</label><input class="fld" id="bN" value="${esc(b.name || '')}" placeholder="${isIn ? 'e.g. My salary' : 'e.g. Light bill'}">
     <div class="two"><div><label class="f">Amount</label><input class="fld" id="bA" inputmode="decimal" value="${esc(b.amt || '')}" placeholder="0.00"></div>
-    <div><label class="f">Next date</label><input class="fld" type="date" id="bD" value="${b.due}"></div></div>
+    <div><label class="f">${isIn ? 'Next payday' : 'Next date'}</label><input class="fld" type="date" id="bD" value="${b.due}"></div></div>
     <label class="f">Repeats</label><select class="fld" id="bR">${Object.entries(REPEATS).map(([k, l]) => `<option value="${k}" ${k === b.repeat ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <label class="f">${isIn ? 'Goes into' : 'Paid from'}</label><select class="fld" id="bF">${acctOpts(b.acct)}</select>
     ${isIn ? '' : `<label class="f">Type</label><select class="fld" id="bC">${catOpts(b.cat)}</select>`}
     <label class="chk" style="margin-top:14px"><input type="checkbox" id="bAuto" ${b.auto ? 'checked' : ''}> ${isIn ? 'Paid in by itself (add it on the day)' : 'Comes out by itself (add it on the day)'}</label>
-    ${isIn ? '<p class="muted tiny">If pay lands early, paste the bank’s alert and Home Purse marks this payday as in, so it’s never counted twice.</p>' : ''}
+    ${isIn ? '<p class="muted tiny">Your payday is the day the money lands. When your bank alert comes in, paste it (or tap Got it) and that becomes the payday. It’s never counted twice, and the next one is counted from that day.</p>' : ''}
     <div class="sp"></div><button class="btn full" id="bGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="bDel">Remove</button>` : ''}`);
   bg.querySelector('#bGov')?.addEventListener('click', () => {
     bg.querySelector('#bN').value = (myName() ? myName() + '’s ' : '') + 'government salary'; bg.querySelector('#bR').value = 'monthly'; bg.querySelector('#bAuto').checked = false;
