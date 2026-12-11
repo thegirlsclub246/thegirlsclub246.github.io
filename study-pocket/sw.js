@@ -1,17 +1,17 @@
 // Study Pocket service worker: works offline, and shows fact reminders.
-const CACHE = 'sp-shell-v9';
+const CACHE = 'sp-shell-v10';
 const SHELL = ['./', 'index.html', 'notes.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sp-shell') && k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
-// Network first so new notes arrive straight away; cached copy when offline.
+// Network first (skipping the browser's own cache) so every update and new note arrives straight away; cached copy when offline.
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   if (u.origin !== location.origin && !u.host.includes('fonts.g')) return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
+  e.respondWith(fetch(e.request, u.origin === location.origin ? { cache: 'no-store' } : {}).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
 });
 
