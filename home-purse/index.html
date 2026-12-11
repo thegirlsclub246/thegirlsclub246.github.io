@@ -706,6 +706,10 @@ function vHome(){
       <div class="row between" style="margin-top:14px"><div><div class="muted tiny">You have</div><b>${money(t.have)}</b></div><div><div class="muted tiny">You owe</div><b>${money(t.owe)}</b></div><div><div class="muted tiny">Payday</div><b>${niceDate(pay)}</b></div></div></div>`;
   }
   h += `<div class="quick"><button onclick="EditTx()"><span>＋</span>Add spend</button><button onclick="PasteAlert()"><span>📩</span>Bank alert</button><button onclick="ScanBill()"><span>🧾</span>Scan bill</button></div>`;
+  if (accts.length) h += `<div class="card"><div class="row between"><h2>Accounts</h2><a href="#money" class="muted">All</a></div><ul class="list">${accts.map(a => `<li class="item tap" onclick="location.hash='#account/${a.id}'"><div class="ic">${KINDS[a.kind]?.[1] || '💳'}</div>
+      <div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${esc(a.who || 'Joint')}${a.last4 ? ' · ending ' + esc(a.last4) : ''}</div></div>
+      <div class="amt ${owes(a) ? 'owe' : ''}">${owes(a) ? 'owe ' + money(owing(a)) : money(balance(a))}</div></li>`).join('')}</ul>
+      <button class="btn small ghost" style="margin-top:6px" onclick="EditAccount()">＋ Add another account</button></div>`;
   h += `<div class="card"><div class="row between"><h2>Coming up</h2><a href="#bills" class="muted">All</a></div>`;
   h += soon.length ? `<ul class="list">${soon.slice(0, 5).map(b => billRow(b)).join('')}</ul>`
     : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li></ul></div><button class="btn small ghost" onclick="EditBill()">＋ Add a bill or payday</button>`;
@@ -892,17 +896,20 @@ window.EditAccount = id => {
     <div><label class="f">Last 4 digits</label><input class="fld" id="aL" inputmode="numeric" maxlength="4" placeholder="optional" value="${esc(a.last4 || '')}"></div></div>
     <div class="two" id="aO"><div><label class="f">Interest % a year</label><input class="fld" id="aA" inputmode="decimal" value="${esc(a.apr || '')}"></div><div><label class="f">Minimum a month</label><input class="fld" id="aM" inputmode="decimal" value="${esc(a.min || '')}"></div></div>
     <p class="muted tiny">Only the last 4 digits, never the full number. They help match your bank alerts to the right account.</p>
-    <button class="btn full" id="aGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="aDel">Remove account</button>` : ''}`);
+    <button class="btn full" id="aGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="aDel">Remove account</button>` : `<button class="btn ghost full" style="margin-top:8px" id="aMore">Save and add another</button>`}`);
   const kindSel = bg.querySelector('#aK'); const upd = () => { const o = ['credit','loan'].includes(kindSel.value); bg.querySelector('#aO').classList.toggle('hide', !o); bg.querySelector('#aSL').textContent = o ? 'Amount owed now' : 'Balance now'; };
   kindSel.onchange = upd; upd();
-  bg.querySelector('#aGo').onclick = () => {
+  const save = more => {
     const name = bg.querySelector('#aN').value.trim(); if (!name) return toast('Give it a name');
     const kind = kindSel.value; const want = num(bg.querySelector('#aS').value); const signed = ['credit','loan'].includes(kind) ? -Math.abs(want) : want;
     const item = Object.assign({}, a, { id: a.id || newId(), name, kind, who: bg.querySelector('#aW').value, last4: bg.querySelector('#aL').value.replace(/\D/g, '').slice(0, 4), apr: num(bg.querySelector('#aA').value), min: num(bg.querySelector('#aM').value) });
     const txSum = id ? round2(balance(a) - num(a.start)) : 0;
     item.start = round2(signed - txSum);
-    put('accounts', item); done(id ? 'Saved' : 'Account added');
+    put('accounts', item);
+    if (more) { done(); EditAccount(); toast(`${name} added. Add the next one.`); } else done(id ? 'Saved' : `${name} added`);
   };
+  bg.querySelector('#aGo').onclick = () => save(false);
+  bg.querySelector('#aMore')?.addEventListener('click', () => save(true));
   if (id) bg.querySelector('#aDel').onclick = () => { if (confirm('Remove this account? Its activity stays in your history.')) { del('accounts', id); location.hash = '#money'; done('Removed'); } };
 };
 window.FixBalance = id => {
