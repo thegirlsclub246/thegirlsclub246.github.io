@@ -50,6 +50,11 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:800;color:var(--blue);font-s
 .xmas ul.no li{position:relative;padding-left:22px}
 .xmas ul.no li::before{content:"\2715";position:absolute;left:2px;color:#FF6F59;font-weight:800}
 [hidden]{display:none!important}
+.join h2{font-family:"Fraunces",Georgia,serif;font-weight:800;color:var(--blue);font-size:1.3rem;line-height:1.15;margin:0 0 6px}
+.join input{display:block;width:100%;min-height:54px;padding:0 16px;border:2.5px solid var(--blue);border-radius:14px;background:#fff;color:var(--ink);font:600 1.05rem "Quicksand",system-ui,sans-serif;margin:0 0 10px;-webkit-appearance:none;appearance:none}
+.join button.btn{cursor:pointer}
+.join .err{color:#B3261E;font-weight:700;margin:4px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
@@ -63,6 +68,14 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:800;color:var(--blue);font-s
   <a class="btn" href="The-1K-Month-3e1226c849f37ee9.pdf" target="_blank" rel="noopener" download="Shop-Bajan-The-1K-Month.pdf">Open my guide →</a>
   <p class="small">On iPhone: open it, tap the share button, then "Save to Files". On Android: it saves to Downloads.</p>
 </div>
+<form class="card join" id="join" novalidate>
+  <h2>Want tips and new guides by email?</h2>
+  <p class="small" style="margin:0 0 12px">Join the Shop Bajan list for selling tips, new guides and deals. Only if you want to. Unsubscribe any time.</p>
+  <label class="sr" for="jem">Email</label>
+  <input id="jem" type="email" name="email" autocomplete="email" inputmode="email" placeholder="Your email" required>
+  <button type="submit" class="btn" id="jbtn">Yes, add me</button>
+  <p class="err" id="jerr" role="alert" hidden></p>
+</form>
 <div class="card pickone">
   <span class="tag">YOUR NEXT STEP</span>
   <h2>Which one is for you?</h2>
@@ -120,6 +133,17 @@ try{var k="sb-paid-1k-"+(d.id||new Date().toDateString());if(d.status==="succeed
 window.TGC_PIXEL_ID="990883537366488";
 if(window.SB_COUNT_SALE){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init',window.TGC_PIXEL_ID);fbq('track','PageView');fbq('track','Purchase',window.SB_COUNT_SALE);}
+</script>
+<script>
+/* Buyer opt-in: only adds people who type their email and tap "Yes, add me". Feeds the MailerLite Waitlist group. */
+(function(){var f=document.getElementById("join");if(!f)return;
+f.addEventListener("submit",function(ev){ev.preventDefault();
+var em=document.getElementById("jem"),b=document.getElementById("jbtn"),er=document.getElementById("jerr"),v=em.value.trim();er.hidden=true;
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){er.textContent="Please check your email address.";er.hidden=false;em.focus();return}
+b.disabled=true;b.textContent="One sec...";
+var fd=new FormData();fd.append("fields[email]",v);fd.append("ml-submit","1");fd.append("anticsrf","true");
+fetch("https://assets.mailerlite.com/jsonp/2810799/forms/206148318368105785/subscribe",{method:"POST",body:fd}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw 0;
+f.innerHTML='<h2>You\'re on the list! 🎉</h2><p class="small" style="margin:0">Thanks for joining. Watch your inbox for tips and new guides.</p>'}).catch(function(){er.textContent="That didn't go through. Please try again in a moment.";er.hidden=false;b.disabled=false;b.textContent="Yes, add me"})})})();
 </script>
 <script data-goatcounter="https://thegirlsclub246.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
