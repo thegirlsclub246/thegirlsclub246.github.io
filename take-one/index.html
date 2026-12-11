@@ -54,6 +54,8 @@ p{margin:0 0 10px}
 .script{cursor:pointer}
 .script .meta{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:2px}
 .script .snip{margin:8px 0 12px;color:var(--ink);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.exwrap{position:relative}
+.exdel{position:absolute;z-index:2;left:14px;top:-12px;background:#FFFFFF;color:#C2412D;border:2px solid #C2412D;border-radius:999px;font-size:.72rem;font-weight:800;padding:3px 10px;cursor:pointer}
 .example{opacity:.45;pointer-events:none;user-select:none;position:relative}
 .example .tag{position:absolute;top:-11px;right:14px;background:var(--coral);color:#FFFFFF;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
 .empty{text-align:center;padding:8px 4px 4px}
@@ -228,6 +230,7 @@ function home(){
   app.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { home.f = b.dataset.fl; home(); });
   const qi = $('#q'); if (qi) qi.oninput = () => { home.q = qi.value; const p = qi.selectionStart; home(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#startNew')?.addEventListener('click', () => location.hash = '#new');
+  $('#exDel')?.addEventListener('click', () => { S.hideExample = true; save(false); home(); toast('Example deleted'); });
 }
 function card(s){
   const dr = s.status !== 'ready';
@@ -239,9 +242,9 @@ function card(s){
 }
 function emptyState(){
   const ex = 'If you’re in Barbados living paycheck to paycheck, I need you to hear this.\n\nWe all feel this economy. A lot of us want extra money, but wanting more doesn’t mean you have time to run a whole business.';
-  return `<div class="card script example" aria-hidden="true"><span class="tag">Example only</span>
+  return `${S.hideExample ? '' : `<div class="exwrap"><button class="exdel" id="exDel" aria-label="Delete example">✕ Delete example</button><div class="card script example" aria-hidden="true"><span class="tag">Example only</span>
       <h2>Paycheck to paycheck</h2><div class="meta">${words(ex)} words · about ${dur(ex)}</div><div class="snip">${esc(ex)}</div>
-      <div class="row"><span class="btn blue sm">▶ Read it</span></div></div>
+      <div class="row"><span class="btn blue sm">▶ Read it</span></div></div></div>`}
     <div class="empty"><p class="muted small">Your scripts will show here. Start with a format and we’ll shape it with you.</p>
       <button class="btn block" id="startNew">Write my first script</button></div>`;
 }
