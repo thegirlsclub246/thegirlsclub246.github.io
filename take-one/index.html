@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#00267F">
+<title>Take One · Scripts and Teleprompter · Shop Bajan</title>
+<meta name="description" content="Write talking head video scripts and read them on a teleprompter while you film on your phone. Free from Shop Bajan.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Quicksand:wght@500;600;700&display=swap">
+<script src="/app-pwa.js?v=1" data-name="Take One" data-icon="icons/icon-192.png" defer></script>
+<style>
+:root{color-scheme:only light;--blue:#00267F;--gold:#FFC72C;--sun:#FFF3C7;--cream:#FFF9EC;--coral:#FF6F59;--ink:#16213E;--muted:#4A5675;--line:#DCE4F5;--white:#FFFFFF;
+--serif:"Fraunces",Georgia,serif;--body:"Quicksand","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:#FFF9EC!important;color:#16213E!important}
+body{margin:0;font-family:var(--body);font-size:17px;line-height:1.55;font-weight:500;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:#16213E}
+input,textarea{background:#FFFFFF!important;color:#16213E!important;border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:none;line-height:1.6;min-height:120px}
+label{display:block;font-weight:700;font-size:.85rem;color:var(--blue);margin:0 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.top img{width:40px;height:40px;border-radius:11px}
+.top .nm{font-family:var(--serif);font-weight:800;color:var(--blue);font-size:1.3rem;line-height:1}
+.top .sub{font-size:.75rem;color:var(--muted);font-weight:600}
+.label{display:flex;align-items:center;gap:14px;margin:20px 0 10px;font-weight:700;font-size:.72rem;letter-spacing:.3em;color:var(--blue);text-transform:uppercase}
+.label::before,.label::after{content:"";flex:1;height:2px;background:var(--blue)}
+h1{font-family:var(--serif);font-weight:800;text-transform:uppercase;color:var(--blue);font-size:clamp(1.8rem,7.5vw,2.4rem);line-height:1.05;margin:4px 0 8px}
+h1 span{color:var(--coral)}
+h2{font-family:var(--serif);font-weight:800;color:var(--blue);font-size:1.15rem;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.card{background:#FFFFFF;border:2.5px solid var(--blue);border-radius:20px;padding:16px;box-shadow:4px 4px 0 var(--gold);margin-bottom:14px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:2.5px solid var(--blue);background:var(--gold);color:var(--blue);font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--blue);text-decoration:none}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--blue)}
+.btn.blue{background:var(--blue);color:#FFFFFF}
+.btn.ghost{background:#FFFFFF;color:var(--blue)}
+.btn.coral{background:var(--coral);color:#FFFFFF}
+.btn.block{width:100%}
+.btn.sm{min-height:40px;padding:0 14px;font-size:.88rem}
+.btn[disabled]{opacity:.5}
+.link{background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0}
+.search{margin:4px 0 14px}
+.script{cursor:pointer}
+.script .meta{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:2px}
+.script .snip{margin:8px 0 12px;color:var(--ink);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.example{opacity:.45;pointer-events:none;user-select:none;position:relative}
+.example .tag{position:absolute;top:-11px;right:14px;background:var(--coral);color:#FFFFFF;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.empty{text-align:center;padding:8px 4px 4px}
+.chip{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:var(--sun);color:var(--blue)}
+.formats{display:grid;grid-template-columns:1fr;gap:12px}
+.fmt{text-align:left;cursor:pointer;margin:0}
+.fmt p{margin:4px 0 0;font-size:.88rem;color:var(--muted)}
+.stats{font-size:.82rem;color:var(--muted);font-weight:700;margin-top:6px}
+.preview{white-space:pre-wrap;background:var(--sun);border-radius:14px;padding:14px;font-size:.95rem;border:2px dashed var(--gold)}
+.hooks{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.hooks button{text-align:left;background:#FFFFFF;border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#FFFFFF;border-top:2.5px solid var(--blue);display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:700;padding:4px}
+.nav a.on{color:var(--blue)}
+.nav a.new span.plus{width:46px;height:46px;margin-top:-26px;border-radius:50%;background:var(--gold);border:2.5px solid var(--blue);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--blue)}
+.sheet-bg{position:fixed;inset:0;background:rgba(22,33,62,.55);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#FFF9EC;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:3px solid var(--blue);max-height:88vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--blue);color:#FFFFFF;padding:10px 18px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:80;max-width:90vw;text-align:center}
+.gbtn{background:#FFFFFF;color:var(--ink)}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.seg{display:flex;border:2.5px solid var(--blue);border-radius:999px;overflow:hidden}
+.seg button{flex:1;border:0;background:#FFFFFF;color:var(--blue);font-weight:800;padding:10px 6px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#FFFFFF}
+input[type=range]{padding:0;border:0;accent-color:var(--blue);background:transparent!important;height:32px}
+
+/* Teleprompter */
+.tp{position:fixed;inset:0;z-index:50;background:#0B1638;color:#FFFFFF;overflow:hidden;touch-action:none;user-select:none}
+.tp.light{background:#FFF9EC;color:#16213E}
+.tp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
+.tp .shade{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.tp.cam .shade{height:58%;background:linear-gradient(rgba(11,22,56,.88) 72%,rgba(11,22,56,0))}
+.tp.cam.light .shade{background:linear-gradient(rgba(255,249,236,.9) 72%,rgba(255,249,236,0))}
+.tp .view{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;padding:0 22px}
+.tp.cam .view{bottom:44%}
+.tp .text{position:absolute;left:22px;right:66px;top:0;font-family:var(--body);font-weight:700;line-height:1.38;white-space:pre-wrap;will-change:transform}
+.tp.mirror .text{transform-origin:center}
+.tp .marker{position:absolute;left:0;right:0;height:3px;pointer-events:none}
+.tp .marker::before{content:"";position:absolute;left:4px;top:-9px;border:10px solid transparent;border-left:14px solid var(--gold)}
+.tp .bar{position:absolute;left:0;right:0;bottom:0;padding:10px 10px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 40%)}
+.tp.light:not(.cam) .bar{background:linear-gradient(rgba(255,249,236,0),rgba(255,249,236,.95) 40%)}
+.tp .ib{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(11,22,56,.55);color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-weight:800;font-size:.8rem}
+.tp.light:not(.cam) .ib{border-color:var(--blue);background:#FFFFFF;color:var(--blue)}
+.tp .ib.on{background:var(--gold);color:var(--blue);border-color:var(--gold)}
+.tp .rec{width:66px;height:66px;border-radius:50%;border:4px solid #FFFFFF;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.tp.light:not(.cam) .rec{border-color:var(--blue)}
+.tp .rec i{display:block;width:48px;height:48px;border-radius:50%;background:var(--coral);transition:all .2s}
+.tp .rec.going i{width:26px;height:26px;border-radius:7px}
+.tp .play{width:58px;height:58px}
+.tp .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;font-size:8rem;color:var(--gold);text-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none}
+.tp .speed{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;font-size:.75rem;font-weight:800;background:rgba(11,22,56,.7);color:#FFFFFF;padding:5px 10px;border-radius:999px;pointer-events:none}
+.tp .rdot{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;font-size:.75rem;font-weight:800;background:var(--coral);color:#FFFFFF;padding:5px 10px;border-radius:999px;display:none}
+.tp .rdot.on{display:block}
+.tp .tools{position:absolute;right:10px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.tp .hint{position:absolute;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom));text-align:center;font-size:.8rem;font-weight:700;opacity:.8;pointer-events:none}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav" id="nav">
+  <a href="#home" data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Scripts</a>
+  <a href="#new" data-v="new" class="new"><span class="plus"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00267F" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>New</a>
+  <a href="#me" data-v="me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</a>
+</nav>
+
+<script type="module">
+/* Take One: talking head scripts + teleprompter. Shop Bajan.
+   Data: this phone (localStorage) and, once signed in with Google or email, Firestore users/{uid}/takeone/main
+   (same Firebase project and rules as Study Pocket: each account can only read and write its own folder). */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid8 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const KEY = 'takeone-v1';
+const DEFAULT = { name: '', scripts: {}, prefs: { wpm: 140, size: 34, mirror: false, cam: true, theme: 'dark', countdown: 3 }, acct: null, changed: 0 };
+let S;
+try { S = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY) || '{}')); S.prefs = Object.assign({}, DEFAULT.prefs, S.prefs); } catch { S = structuredClone(DEFAULT); }
+const save = (sync = true) => { localStorage.setItem(KEY, JSON.stringify(S)); if (sync) queuePush(); };
+const live = () => Object.values(S.scripts).filter(s => !s.del).sort((a, b) => b.updated - a.updated);
+const words = t => (String(t).trim().match(/\S+/g) || []).length;
+const dur = (t, wpm = S.prefs.wpm) => { const s = Math.round(words(t) / wpm * 60); return s < 60 ? `${s} sec` : `${Math.floor(s / 60)} min ${s % 60 ? (s % 60) + ' sec' : ''}`.trim(); };
+let toastT;
+function toast(m){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+const firstName = () => (S.name || S.acct?.name || '').trim().split(/\s+/)[0];
+
+/* ---------- Script formats (the builder) ---------- */
+const FORMATS = [
+  { id: 'callout', name: 'Call-out', blurb: 'Speak straight to one person and the problem they have. Great for selling a guide or product.',
+    fields: [
+      ['who', 'Who is this for?', 'in Barbados living paycheck to paycheck', 'short'],
+      ['feel', 'What are they feeling right now?', 'We all feel this economy. A lot of us want extra money, but we don’t have time to run a whole business.'],
+      ['story', 'Your short story', 'I haven’t been well since having my baby. Selling digital products online is what let me stay home.'],
+      ['help', 'What you made to help', 'So we put together guides that walk you through everything, step by step.'],
+      ['honest', 'Who it’s not for (keeps it honest)', 'It takes effort at the start. If you’re not willing to put that in, this isn’t for you.'],
+      ['offer', 'The offer', 'If you don’t know where to start, start here. The guide is just US$10.'],
+      ['kw', 'Comment keyword', 'HOME', 'short']],
+    build: f => [`If you're ${f.who}, I need you to hear this.`, f.feel, f.story, f.help, f.honest, `${f.offer} Comment ${up(f.kw)} and I'll send you the link.`] },
+  { id: 'story', name: 'Storytime', blurb: 'Open with the juicy bit, tell it like you’re talking to a friend, end on a twist. Sell only in the last line.',
+    fields: [
+      ['open', 'The juicy opener (one line)', 'So my cousin really thought nobody would find out what she was selling from her bedroom.'],
+      ['what', 'What happened', 'Every night the phone was buzzing. Everybody thought it was a man. Turns out she was getting orders while we were all asleep.'],
+      ['twist', 'The twist', 'The “man” was her online shop, and it was paying her light bill.'],
+      ['punch', 'The punchline', 'Now the whole family wants to know her business, for real this time.'],
+      ['sell', 'Last line: the soft sell', 'Want a shop that works while you sleep? Comment SHOP.']],
+    build: f => [f.open, f.what, f.twist, f.punch, f.sell] },
+  { id: 'myth', name: 'Myth buster', blurb: 'Knock down something people believe, then show them the truth and one step to take.',
+    fields: [
+      ['myth', 'The myth', 'you need a big following to make your first sale online', 'short'],
+      ['why', 'Why it’s wrong', 'Most of my first sales came from people who had only just found my page.'],
+      ['truth', 'The truth', 'What you need is one clear product and a simple way for people to buy it.'],
+      ['step', 'One step they can take today', 'Write down the question people ask you most. That’s your first product.'],
+      ['kw', 'Comment keyword (optional)', 'START', 'short']],
+    build: f => [`Stop believing that ${f.myth}.`, f.why, `Here's the truth. ${f.truth}`, f.step, f.kw ? `Comment ${up(f.kw)} and I'll send you the next step.` : ''] },
+  { id: 'tips', name: 'Three quick tips', blurb: 'An easy list video. Say the promise, give three tips, then the call to action.',
+    fields: [
+      ['topic', 'Three things for…', 'getting your first sale from your phone', 'short'],
+      ['t1', 'Tip 1', 'Pick one product. Not five. One.'],
+      ['t2', 'Tip 2', 'Put the price in the post so nobody has to ask.'],
+      ['t3', 'Tip 3', 'Post every day for two weeks before you judge it.'],
+      ['cta', 'Call to action', 'Save this so you don’t forget, and follow for part two.']],
+    build: f => [`Three things for ${f.topic}.`, `One. ${f.t1}`, `Two. ${f.t2}`, `Three. ${f.t3}`, f.cta] },
+  { id: 'ba', name: 'Before and after', blurb: 'Show where you were, what changed, and where you are now, so they can see themselves in it.',
+    fields: [
+      ['before', 'Before', 'A year ago I was checking my bank balance before buying groceries.'],
+      ['turn', 'What changed', 'I stopped waiting to feel ready and put one small product online.'],
+      ['after', 'After', 'Now I get orders from people I’ve never met, even while I’m with my kids.'],
+      ['you', 'How they can do it too', 'You don’t need a shop or a big following. You need one thing people want and a link.'],
+      ['kw', 'Comment keyword', 'READY', 'short']],
+    build: f => [f.before, f.turn, f.after, f.you, `Comment ${up(f.kw)} and I'll show you where to start.`] }
+];
+function up(s){ return String(s || '').trim().toUpperCase(); }
+const HOOKS = [
+  'If you’re ___, I need you to hear this.', 'Nobody tells you this about ___.', 'I wish somebody told me this before I ___.',
+  'Stop scrolling if you ___.', 'This is your sign to ___.', 'Here’s what ___ really looks like.', 'The real reason your ___ isn’t working.',
+  'You don’t need ___ to ___.', 'Don’t make the mistake I made with ___.', 'Three things I’d do if I had to start ___ again.',
+  'I was today years old when I found out ___.', 'Storytime: ___.'
+];
+
+/* ---------- Views ---------- */
+const app = $('#app');
+function route(){
+  stopPrompter();
+  const [v, a] = (location.hash.slice(1) || 'home').split('/');
+  document.querySelectorAll('#nav a').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  $('#nav').style.display = v === 'prompt' ? 'none' : '';
+  ({ home, new: chooser, build, edit, prompt, me }[v] || home)(a ? decodeURIComponent(a) : '');
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+function header(){
+  const n = firstName();
+  return `<div class="top"><img src="icons/icon-192.png" alt=""><div><div class="nm">Take One</div><div class="sub">${n ? `Hi, ${esc(n)}` : 'Scripts and teleprompter'}</div></div></div>`;
+}
+
+function home(){
+  const list = live();
+  const q = home.q || '';
+  const shown = q ? list.filter(s => (s.title + ' ' + s.text).toLowerCase().includes(q.toLowerCase())) : list;
+  app.innerHTML = `<div class="wrap">${header()}
+    <div class="label">Your scripts</div>
+    <h1>Say it in <span>one take</span></h1>
+    <p class="muted">Write your talking head scripts here, then read them on the teleprompter while you film.</p>
+    ${list.length > 3 ? `<input class="search" id="q" type="search" placeholder="Search your scripts" value="${esc(q)}">` : ''}
+    <div id="list">${list.length ? shown.map(card).join('') || '<p class="muted">No scripts match that.</p>' : emptyState()}</div>
+  </div>`;
+  app.querySelectorAll('[data-open]').forEach(el => el.onclick = e => { if (e.target.closest('[data-read]')) return; location.hash = '#edit/' + el.dataset.open; });
+  app.querySelectorAll('[data-read]').forEach(b => b.onclick = () => location.hash = '#prompt/' + b.dataset.read);
+  const qi = $('#q'); if (qi) qi.oninput = () => { home.q = qi.value; const p = qi.selectionStart; home(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
+  $('#startNew')?.addEventListener('click', () => location.hash = '#new');
+}
+function card(s){
+  return `<div class="card script" data-open="${s.id}">
+    <h2>${esc(s.title || 'Untitled script')}</h2>
+    <div class="meta">${words(s.text)} words · about ${dur(s.text)} · ${new Date(s.updated).toLocaleDateString([], { day: 'numeric', month: 'short' })}</div>
+    <div class="snip">${esc(s.text) || '<span class="muted">Nothing written yet</span>'}</div>
+    <div class="row"><button class="btn blue sm" data-read="${s.id}">▶ Read it</button><span class="small muted">Tap the card to edit</span></div></div>`;
+}
+function emptyState(){
+  const ex = 'If you’re in Barbados living paycheck to paycheck, I need you to hear this.\n\nWe all feel this economy. A lot of us want extra money, but wanting more doesn’t mean you have time to run a whole business.';
+  return `<div class="card script example" aria-hidden="true"><span class="tag">Example only</span>
+      <h2>Paycheck to paycheck</h2><div class="meta">${words(ex)} words · about ${dur(ex)}</div><div class="snip">${esc(ex)}</div>
+      <div class="row"><span class="btn blue sm">▶ Read it</span></div></div>
+    <div class="empty"><p class="muted small">Your scripts will show here. Start with a format and we’ll shape it with you.</p>
+      <button class="btn block" id="startNew">Write my first script</button></div>`;
+}
+
+function chooser(){
+  app.innerHTML = `<div class="wrap">${header()}
+    <div class="label">New script</div>
+    <h1>Pick a <span>format</span></h1>
+    <p class="muted">Answer a few short questions and Take One puts your script together. You can change every word after.</p>
+    <div class="formats">${FORMATS.map(f => `<button class="card fmt" data-f="${f.id}"><h2>${esc(f.name)}</h2><p>${esc(f.blurb)}</p></button>`).join('')}
+      <button class="card fmt" data-f="blank"><h2>Blank script</h2><p>Already know what you want to say? Type or paste it straight in.</p></button></div>
+  </div>`;
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    if (b.dataset.f === 'blank') { const s = newScript('', ''); location.hash = '#edit/' + s.id; }
+    else location.hash = '#build/' + b.dataset.f;
+  });
+}
+function newScript(title, text){
+  const now = Date.now(); const s = { id: uid8(), title, text, caption: '', created: now, updated: now };
+  S.scripts[s.id] = s; save(); return s;
+}
+
+const draft = {};
+function build(fid){
+  const F = FORMATS.find(f => f.id === fid); if (!F) return chooser();
+  const d = draft[fid] ||= {};
+  app.innerHTML = `<div class="wrap">${header()}
+    <div class="label">${esc(F.name)}</div>
+    <p class="muted">${esc(F.blurb)} The grey text is only an example. Write it your way, the way you talk.</p>
+    <div class="stack">
+      <div><label for="bt">Script name (just for you)</label><input id="bt" placeholder="e.g. ${esc(F.name)} for my guide" value="${esc(d._title || '')}"></div>
+      ${F.fields.map(([k, l, ph, sz]) => `<div><label for="f-${k}">${esc(l)}</label>${sz === 'short'
+        ? `<input id="f-${k}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(d[k] || '')}">`
+        : `<textarea id="f-${k}" data-k="${k}" rows="3" style="min-height:84px" placeholder="${esc(ph)}">${esc(d[k] || '')}</textarea>`}</div>`).join('')}
+      <div><label>Your script so far</label><div class="preview" id="pv"></div><div class="stats" id="pst"></div></div>
+      <button class="btn block" id="mk">Save script</button>
+    </div></div>`;
+  const text = () => { const missing = F.fields.some(([k, , , sz]) => sz === 'short' && !/optional/.test(F.fields.find(f => f[0] === k)[1]) && !(d[k] || '').trim()); return { t: F.build(Object.fromEntries(F.fields.map(([k]) => [k, (d[k] || '').trim()]))).map(x => x.trim()).filter(Boolean).join('\n\n'), missing }; };
+  const refresh = () => { const { t } = text(); const has = F.fields.some(([k]) => (d[k] || '').trim()); $('#pv').textContent = has ? t : 'Start answering above and your script builds here.'; $('#pst').textContent = has ? `${words(t)} words · about ${dur(t)} to say` : ''; };
+  app.querySelectorAll('[data-k]').forEach(el => el.oninput = () => { d[el.dataset.k] = el.value; refresh(); grow(el); });
+  app.querySelectorAll('textarea').forEach(grow);
+  $('#bt').oninput = e => d._title = e.target.value;
+  $('#mk').onclick = () => {
+    const { t, missing } = text();
+    if (!F.fields.some(([k]) => (d[k] || '').trim())) return toast('Answer at least one question first');
+    if (missing) return toast('Fill in the short boxes too, so your script reads right');
+    const s = newScript(($('#bt').value || '').trim() || F.name, t); delete draft[fid]; toast('Script saved'); location.hash = '#edit/' + s.id;
+  };
+  refresh();
+}
+function grow(el){ if (el.tagName !== 'TEXTAREA') return; el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight + 4, 84) + 'px'; }
+
+function edit(id){
+  const s = S.scripts[id]; if (!s || s.del) { location.hash = '#home'; return; }
+  app.innerHTML = `<div class="wrap">${header()}
+    <div class="label">Edit script</div>
+    <div class="stack">
+      <div><label for="et">Script name</label><input id="et" value="${esc(s.title)}" placeholder="Untitled script"></div>
+      <div><div class="row" style="justify-content:space-between;margin-bottom:6px"><label for="ex" style="margin:0">What you’ll say</label><button class="link small" id="hk">+ Add a hook</button></div>
+        <textarea id="ex" placeholder="Type or paste your script. Leave a blank line between parts so it’s easy to read on the teleprompter.">${esc(s.text)}</textarea>
+        <div class="stats" id="st"></div></div>
+      <button class="btn blue block" id="go">▶ Read it on the teleprompter</button>
+      <div><label for="ec">Caption for your post (optional)</label><textarea id="ec" style="min-height:84px" placeholder="The caption you’ll post with the video">${esc(s.caption || '')}</textarea></div>
+      <div class="row"><button class="btn ghost sm" id="cp">Copy script</button><button class="btn ghost sm" id="cc">Copy caption</button><button class="btn ghost sm" id="dup">Duplicate</button></div>
+      <button class="link" id="del" style="color:#C2412D;align-self:flex-start">Delete script</button>
+    </div></div>`;
+  const ex = $('#ex'), et = $('#et'), ec = $('#ec');
+  const stat = () => $('#st').textContent = `${words(ex.value)} words · about ${dur(ex.value)} at ${S.prefs.wpm} words a minute`;
+  let t; const put = () => { clearTimeout(t); t = setTimeout(() => { s.title = et.value; s.text = ex.value; s.caption = ec.value; s.updated = Date.now(); save(); }, 400); };
+  [ex, et, ec].forEach(el => el.addEventListener('input', () => { grow(el); stat(); put(); }));
+  grow(ex); grow(ec); stat();
+  const flush = () => { clearTimeout(t); if (s.title !== et.value || s.text !== ex.value || (s.caption || '') !== ec.value) { s.title = et.value; s.text = ex.value; s.caption = ec.value; s.updated = Date.now(); save(); } };
+  edit.flush = flush;
+  $('#go').onclick = () => { flush(); if (!words(ex.value)) return toast('Write your script first'); location.hash = '#prompt/' + id; };
+  $('#cp').onclick = () => copy(ex.value, 'Script copied');
+  $('#cc').onclick = () => ec.value.trim() ? copy(ec.value, 'Caption copied') : toast('Write a caption first');
+  $('#dup').onclick = () => { flush(); const n = newScript((s.title || 'Script') + ' (copy)', s.text); n.caption = s.caption; save(); toast('Copy made'); location.hash = '#edit/' + n.id; };
+  $('#del').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for good'; return; }
+    clearTimeout(t); s.del = true; s.text = ''; s.caption = ''; s.title = ''; s.updated = Date.now(); save(); toast('Script deleted'); location.hash = '#home'; };
+  $('#hk').onclick = () => sheet(`<h2>Pick a hook</h2><p class="muted small" style="margin-top:4px">It goes at the top of your script. Fill in the blank in your own words.</p>
+    <div class="hooks">${HOOKS.map((h, i) => `<button data-h="${i}">${esc(h)}</button>`).join('')}</div>`, el => {
+      el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ex.value = HOOKS[b.dataset.h] + (ex.value.trim() ? '\n\n' + ex.value : ''); grow(ex); stat(); put(); closeSheet();
+        const i = ex.value.indexOf('___'); ex.focus(); if (i > -1) ex.setSelectionRange(i, i + 3); });
+    });
+}
+async function copy(t, msg){ try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('Couldn’t copy. Press and hold the text to copy it.'); } }
+function sheet(html, wire){
+  closeSheet(); const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.innerHTML = `<div class="sheet">${html}<button class="btn ghost block" style="margin-top:14px" data-close>Close</button></div>`;
+  bg.onclick = e => { if (e.target === bg || e.target.closest('[data-close]')) closeSheet(); };
+  document.body.appendChild(bg); wire?.(bg); return bg;
+}
+function closeSheet(){ document.querySelectorAll('.sheet-bg').forEach(x => x.remove()); }
+
+/* ---------- Teleprompter ---------- */
+const P = { raf: 0, pos: 0, playing: false, stream: null, rec: null, chunks: [], lock: null, keys: null };
+function prompt(id){
+  const s = S.scripts[id]; if (!s || s.del) { location.hash = '#home'; return; }
+  const pr = S.prefs;
+  app.innerHTML = `<div class="tp ${pr.theme === 'light' ? 'light' : ''} ${pr.mirror ? 'mirror' : ''}" id="tp">
+    <video id="cam" playsinline muted autoplay style="display:none"></video>
+    <div class="shade"></div>
+    <div class="view" id="view"><div class="marker" id="mk"></div><div class="text" id="tx"></div></div>
+    <div class="speed" id="spd"></div><div class="rdot" id="rdot">● REC <span id="rt">0:00</span></div>
+    <div class="hint" id="hint">Tap the words to start and stop. Drag to move.</div>
+    <div class="tools">
+      <button class="ib" id="faster" aria-label="Faster">+</button><button class="ib" id="slower" aria-label="Slower">−</button>
+      <button class="ib" id="bigger" aria-label="Bigger text">A+</button><button class="ib" id="smaller" aria-label="Smaller text">A−</button>
+    </div>
+    <div class="bar">
+      <button class="ib" id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib ${pr.cam ? 'on' : ''}" id="camb" aria-label="Camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+      <button class="rec" id="rec" aria-label="Record"><i></i></button>
+      <button class="ib play" id="play" aria-label="Play"></button>
+      <button class="ib" id="more" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+    </div></div>`;
+  const tp = $('#tp'), view = $('#view'), tx = $('#tx'), mk = $('#mk');
+  tx.textContent = s.text;
+  P.pos = 0; P.playing = false; P.text = s.text; P.title = s.title;
+  const layout = () => {
+    tx.style.fontSize = pr.size + 'px';
+    const vh = view.clientHeight; P.line = Math.round(vh * (tp.classList.contains('cam') ? .32 : .3));
+    mk.style.top = (P.line + pr.size * .65) + 'px';
+    tx.style.paddingTop = P.line + 'px'; tx.style.paddingBottom = vh + 'px';
+    P.max = Math.max(0, tx.scrollHeight - vh);
+    P.pxPerWord = Math.max(1, (tx.scrollHeight - vh - P.line) / Math.max(1, words(s.text)));
+    $('#spd').textContent = `${pr.wpm} wpm · ${pr.size}px`;
+    paint();
+  };
+  const paint = () => { P.pos = Math.min(Math.max(0, P.pos), P.endPos()); tx.style.transform = `translateY(${-P.pos}px)${pr.mirror ? ' scaleX(-1)' : ''}`; };
+  P.endPos = () => Math.max(0, tx.scrollHeight - view.clientHeight - view.clientHeight * .25 + P.line);
+  P.layout = layout;
+  const playIcon = () => $('#play').innerHTML = P.playing ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  let last = 0;
+  const tick = t => { if (!P.playing) return; const dt = last ? (t - last) / 1000 : 0; last = t; P.pos += dt * pr.wpm / 60 * P.pxPerWord; paint();
+    if (P.pos >= P.endPos()) { P.playing = false; playIcon(); return; } P.raf = requestAnimationFrame(tick); };
+  const play = async (on) => {
+    if (on === P.playing) return;
+    if (on) { if (P.pos >= P.endPos()) P.pos = 0; if (!P.started && pr.countdown) { P.started = true; await countdown(pr.countdown); } P.started = true; P.playing = true; last = 0; $('#hint').style.display = 'none'; P.raf = requestAnimationFrame(tick); keepAwake(); }
+    else { P.playing = false; cancelAnimationFrame(P.raf); }
+    playIcon();
+  };
+  P.play = play;
+  playIcon();
+  // tap = play/pause, drag = move
+  let down = null, moved = false;
+  view.onpointerdown = e => { down = { y: e.clientY, pos: P.pos }; moved = false; view.setPointerCapture(e.pointerId); };
+  view.onpointermove = e => { if (!down) return; const dy = e.clientY - down.y; if (Math.abs(dy) > 6) { moved = true; if (P.playing) play(false); P.pos = down.pos - dy; paint(); } };
+  view.onpointerup = () => { if (!down) return; down = null; if (!moved) play(!P.playing); };
+  view.onwheel = e => { P.pos += e.deltaY; paint(); };
+  const bump = (k, d, lo, hi) => { pr[k] = Math.min(hi, Math.max(lo, pr[k] + d)); save(false); const rel = P.max ? P.pos / P.max : 0; layout(); if (k === 'size') { P.pos = rel * P.max; paint(); } };
+  $('#faster').onclick = () => bump('wpm', 10, 60, 260); $('#slower').onclick = () => bump('wpm', -10, 60, 260);
+  $('#bigger').onclick = () => bump('size', 4, 20, 72); $('#smaller').onclick = () => bump('size', -4, 20, 72);
+  $('#play').onclick = () => play(!P.playing);
+  $('#back').onclick = () => { if (P.rec?.state === 'recording') return toast('Stop recording first'); history.length > 1 ? history.back() : (location.hash = '#edit/' + id); };
+  $('#camb').onclick = async () => { pr.cam = !pr.cam; save(false); $('#camb').classList.toggle('on', pr.cam); pr.cam ? await camOn() : camOff(); };
+  $('#rec').onclick = () => P.rec?.state === 'recording' ? stopRec() : startRec();
+  $('#more').onclick = () => promptSettings(() => { tp.classList.toggle('light', pr.theme === 'light'); tp.classList.toggle('mirror', pr.mirror); layout(); });
+  P.keys = e => { if (e.target.matches('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); play(!P.playing); } if (e.key === 'ArrowUp') bump('wpm', 10, 60, 260); if (e.key === 'ArrowDown') bump('wpm', -10, 60, 260); };
+  addEventListener('keydown', P.keys);
+  P.resize = () => layout(); addEventListener('resize', P.resize);
+  document.fonts?.ready.then(layout); layout();
+  if (pr.cam) camOn();
+}
+function countdown(n){
+  return new Promise(res => { const el = document.createElement('div'); el.className = 'count'; $('#tp').appendChild(el);
+    const step = () => { if (n <= 0) { el.remove(); return res(); } el.textContent = n--; setTimeout(step, 800); }; step(); });
+}
+async function camOn(){
+  const v = $('#cam'), tp = $('#tp'); if (!v) return;
+  try {
+    P.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+    if (!$('#cam')) return P.stream.getTracks().forEach(t => t.stop());
+    v.srcObject = P.stream; v.style.display = 'block'; tp.classList.add('cam'); P.layout?.();
+  } catch (e) {
+    console.warn(e); S.prefs.cam = false; save(false); $('#camb')?.classList.remove('on');
+    toast(location.protocol !== 'https:' && location.hostname !== 'localhost' ? 'The camera needs the https:// link' : 'Allow the camera and microphone to film here');
+  }
+}
+function camOff(){
+  if (P.rec?.state === 'recording') stopRec();
+  P.stream?.getTracks().forEach(t => t.stop()); P.stream = null;
+  const v = $('#cam'); if (v) { v.srcObject = null; v.style.display = 'none'; }
+  $('#tp')?.classList.remove('cam'); P.layout?.();
+}
+function pickType(){ const ts = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; return ts.find(t => window.MediaRecorder?.isTypeSupported?.(t)) || ''; }
+async function startRec(){
+  if (!window.MediaRecorder) return toast('This browser can’t record. Use your camera app with the teleprompter.');
+  if (!P.stream) { S.prefs.cam = true; save(false); $('#camb').classList.add('on'); await camOn(); if (!P.stream) return; }
+  P.pos = 0; P.started = true; P.layout();
+  if (S.prefs.countdown) await countdown(S.prefs.countdown);
+  const type = pickType();
+  P.chunks = []; P.rec = new MediaRecorder(P.stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : undefined);
+  P.rec.ondataavailable = e => e.data.size && P.chunks.push(e.data);
+  P.rec.onstop = () => { const t = P.rec.mimeType || type || 'video/webm'; showTake(new Blob(P.chunks, { type: t }), t); };
+  P.rec.start(1000); P.recAt = Date.now();
+  $('#rec').classList.add('going'); $('#rdot').classList.add('on');
+  P.timer = setInterval(() => { const s = Math.floor((Date.now() - P.recAt) / 1000); $('#rt').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 500);
+  P.started = true; P.playing = false; P.play(true);
+}
+function stopRec(){
+  clearInterval(P.timer); $('#rec')?.classList.remove('going'); $('#rdot')?.classList.remove('on'); P.play?.(false);
+  if (P.rec?.state === 'recording') P.rec.stop();
+}
+function showTake(blob, type){
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const name = `${(P.title || 'take').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'take'}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}.${ext}`;
+  const url = URL.createObjectURL(blob); const file = new File([blob], name, { type });
+  const canShare = navigator.canShare?.({ files: [file] });
+  sheet(`<h2>Nice take!</h2><p class="muted small" style="margin-top:4px">Save it to your phone, then edit and post it in your usual app.</p>
+    <video src="${url}" controls playsinline style="width:100%;max-height:46vh;border-radius:14px;background:#000;margin:10px 0"></video>
+    <div class="stack" style="gap:10px">${canShare ? '<button class="btn block" id="shr">Save or share video</button>' : ''}
+    <a class="btn ${canShare ? 'ghost' : ''} block" href="${url}" download="${name}">Download video</a>
+    <button class="btn ghost block" id="again">Do another take</button></div>`, el => {
+      $('#shr', el)?.addEventListener('click', () => navigator.share({ files: [file], title: P.title || 'My take' }).catch(() => {}));
+      $('#again', el).onclick = () => { closeSheet(); P.pos = 0; P.layout(); };
+    });
+}
+function promptSettings(after){
+  const pr = S.prefs;
+  sheet(`<h2>Teleprompter settings</h2><div class="stack" style="margin-top:12px">
+    <div><label>Speed: <span id="wv">${pr.wpm}</span> words a minute</label><input type="range" id="w" min="60" max="260" step="5" value="${pr.wpm}"><div class="small muted">Most people talk at about 130 to 160.</div></div>
+    <div><label>Text size: <span id="sv">${pr.size}</span>px</label><input type="range" id="s" min="20" max="72" step="2" value="${pr.size}"></div>
+    <div><label>Colours</label><div class="seg"><button data-th="dark" class="${pr.theme !== 'light' ? 'on' : ''}">Dark</button><button data-th="light" class="${pr.theme === 'light' ? 'on' : ''}">Light</button></div></div>
+    <div><label>Countdown before it starts</label><div class="seg">${[0, 3, 5].map(n => `<button data-cd="${n}" class="${pr.countdown === n ? 'on' : ''}">${n ? n + ' sec' : 'Off'}</button>`).join('')}</div></div>
+    <div><label>Mirror the words</label><div class="seg"><button data-mi="0" class="${!pr.mirror ? 'on' : ''}">Normal</button><button data-mi="1" class="${pr.mirror ? 'on' : ''}">Mirrored</button></div><div class="small muted">Only for a glass teleprompter that reflects your phone.</div></div>
+    </div>`, el => {
+      const seg = (attr, fn) => el.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => { el.querySelectorAll(`[${attr}]`).forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(b.getAttribute(attr)); save(false); after(); });
+      $('#w', el).oninput = e => { pr.wpm = +e.target.value; $('#wv', el).textContent = pr.wpm; save(false); after(); };
+      $('#s', el).oninput = e => { pr.size = +e.target.value; $('#sv', el).textContent = pr.size; save(false); after(); };
+      seg('data-th', v => pr.theme = v); seg('data-cd', v => pr.countdown = +v); seg('data-mi', v => pr.mirror = v === '1');
+    });
+}
+async function keepAwake(){ try { if (!P.lock && navigator.wakeLock) { P.lock = await navigator.wakeLock.request('screen'); P.lock.addEventListener('release', () => P.lock = null); } } catch {} }
+function stopPrompter(){
+  if (!P.keys && !P.stream) return;
+  if (P.rec?.state === 'recording') { P.rec.onstop = null; P.rec.stop(); }
+  clearInterval(P.timer); cancelAnimationFrame(P.raf); P.playing = false; P.started = false;
+  P.stream?.getTracks().forEach(t => t.stop()); P.stream = null;
+  if (P.keys) removeEventListener('keydown', P.keys); if (P.resize) removeEventListener('resize', P.resize); P.keys = P.resize = null;
+  P.lock?.release?.(); P.lock = null; closeSheet();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && P.playing) keepAwake(); if (document.visibilityState === 'hidden') { edit.flush?.(); pushNow(); } });
+
+/* ---------- Account (Google or email) + sync ---------- */
+const FB_CONFIG = { apiKey: 'AIzaSyD3vNFUSjJD_Y7SnmRr7zrYreJSJR-4Ll0', authDomain: location.hostname === 'shopbajanbb.com' ? 'shopbajanbb.com' : 'study-pocket-group.firebaseapp.com', projectId: 'study-pocket-group',
+  storageBucket: 'study-pocket-group.firebasestorage.app', messagingSenderId: '1042856315141', appId: '1:1042856315141:web:d6a284c57b8a1426fc0f6c' };
+const Acc = { fb: null, user: null, unsub: null, status: '', pushT: 0 };
+async function fb(){
+  if (Acc.fb) return Acc.fb;
+  const base = new URL('/study-pocket/lib/fb/', location.href).href;
+  const [app_, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+  const a = app_.initializeApp(FB_CONFIG, 'take-one');
+  const au = auth.getAuth(a); await au.authStateReady();
+  const db = fs.getFirestore(a);
+  Acc.fb = { fs, db, auth, au }; return Acc.fb;
+}
+const isAccount = u => u && !u.isAnonymous;
+const mainDoc = () => Acc.fb.fs.doc(Acc.fb.db, 'users', Acc.user.uid, 'takeone', 'main');
+function merge(remote){
+  let changed = false;
+  for (const [id, r] of Object.entries(remote.scripts || {})) { const l = S.scripts[id]; if (!l || (r.updated || 0) > (l.updated || 0)) { S.scripts[id] = r; changed = true; } }
+  if (remote.prefs && (remote.at || 0) > (S.changed || 0)) S.prefs = Object.assign({}, S.prefs, remote.prefs);
+  if (remote.name && !S.name) { S.name = remote.name; changed = true; }
+  return changed;
+}
+async function startSync(){
+  const { au, fs } = await fb(); Acc.user = au.currentUser; if (!isAccount(Acc.user)) return;
+  S.acct = { uid: Acc.user.uid, email: Acc.user.email || '', name: Acc.user.displayName || '' };
+  if (!S.name && Acc.user.displayName) S.name = Acc.user.displayName.split(' ')[0];
+  try { const d = await fs.getDoc(mainDoc()); if (d.exists()) merge(JSON.parse(d.data().data || '{}')); } catch (e) { console.warn(e); }
+  save(false); await pushNow();
+  Acc.unsub?.(); Acc.unsub = fs.onSnapshot(mainDoc(), snap => {
+    if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+    try { if (merge(JSON.parse(snap.data().data || '{}'))) { save(false); const v = (location.hash.slice(1) || 'home').split('/')[0]; if (v === 'home' || v === 'me') route(); } } catch (e) { console.warn(e); }
+  });
+}
+function queuePush(){ S.changed = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); clearTimeout(Acc.pushT); if (S.acct?.uid) Acc.pushT = setTimeout(pushNow, 1200); }
+async function pushNow(){
+  clearTimeout(Acc.pushT); if (!S.acct?.uid || !Acc.user) return;
+  try { const { fs } = await fb(); const at = Date.now();
+    await fs.setDoc(mainDoc(), { data: JSON.stringify({ scripts: S.scripts, prefs: S.prefs, name: S.name, at }), at });
+    Acc.status = 'Synced'; S.acct.synced = at; localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (e) { console.warn(e); Acc.status = navigator.onLine ? 'Couldn’t sync. Trying again soon.' : 'Offline. Will sync when you’re back online.'; }
+}
+function authError(e){
+  const m = { 'auth/popup-closed-by-user': 'Sign-in closed', 'auth/cancelled-popup-request': 'Sign-in closed', 'auth/network-request-failed': 'You’re offline. Try again when you’re connected.',
+    'auth/invalid-credential': 'That email or password doesn’t match', 'auth/wrong-password': 'That email or password doesn’t match', 'auth/user-not-found': 'No account with that email yet. Tap Create account.',
+    'auth/invalid-email': 'Check the email address', 'auth/weak-password': 'Use at least 6 characters for the password', 'auth/email-already-in-use': 'That email already has an account. Tap Sign in.',
+    'auth/too-many-requests': 'Too many tries. Wait a minute and try again.', 'auth/unauthorized-domain': 'Sign-in works on shopbajanbb.com' }[e?.code];
+  console.warn(e); toast(m || 'Couldn’t sign in. Try again.');
+}
+const useRedirect = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+async function signInGoogle(){
+  try { const { auth, au } = await fb(); const p = new auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    if (useRedirect()) { localStorage.setItem('to-redirect', '1'); return auth.signInWithRedirect(au, p); }
+    try { await auth.signInWithPopup(au, p); } catch (e) { if (e.code === 'auth/popup-blocked') { localStorage.setItem('to-redirect', '1'); return auth.signInWithRedirect(au, p); } throw e; }
+    await afterSignIn();
+  } catch (e) { authError(e); }
+}
+async function signInEmail(email, pass, create, name){
+  try { const { auth, au } = await fb();
+    if (create) { const c = await auth.createUserWithEmailAndPassword(au, email, pass); if (name) { await auth.updateProfile(c.user, { displayName: name }); S.name = name; } }
+    else await auth.signInWithEmailAndPassword(au, email, pass);
+    await afterSignIn(create ? 'Account made. Your scripts are synced.' : null);
+  } catch (e) { authError(e); }
+}
+async function afterSignIn(msg){ await startSync(); toast(msg || 'Signed in. Your scripts are synced.'); route(); }
+async function signOutAll(){
+  try { edit.flush?.(); await pushNow(); const { auth, au } = await fb(); Acc.unsub?.(); Acc.unsub = null; await auth.signOut(au); } catch (e) { console.warn(e); }
+  S = structuredClone(DEFAULT); localStorage.setItem(KEY, JSON.stringify(S)); Acc.user = null;
+  toast('Signed out. Your scripts are safe in your account.'); location.hash = '#home'; route();
+}
+function me(){
+  const a = S.acct?.uid;
+  app.innerHTML = `<div class="wrap">${header()}
+    <div class="label">Account</div>
+    <div class="card"><label for="nm">Your first name</label><input id="nm" autocomplete="given-name" placeholder="So we can say hi" value="${esc(S.name)}"></div>
+    ${a ? `<div class="card"><h2>Signed in</h2><p class="small muted" style="margin:4px 0 0">${esc(S.acct.email)}</p>
+        <p class="small" style="margin:6px 0 12px">${esc(Acc.status || 'Synced')}${S.acct.synced ? ' · ' + new Date(S.acct.synced).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''}. Your scripts are the same on every phone or computer you sign in on.</p>
+        <div class="row"><button class="btn ghost sm" id="syncNow">Sync now</button><button class="link" id="out">Sign out</button></div></div>`
+    : `<div class="card"><h2>Keep your scripts on every device</h2>
+        <p class="muted small" style="margin:4px 0 12px">Sign in and your scripts sync to your phone, tablet and computer. Not signed in? They stay on this device only.</p>
+        <button class="btn block gbtn" id="g"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+        <details style="margin-top:10px"><summary class="link">Use email instead</summary>
+          <div class="stack" style="gap:10px;margin-top:10px">
+            <div><label for="ae">Email</label><input id="ae" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+            <div><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></div>
+            <div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="ein" style="flex:1">Sign in</button><button class="btn ghost sm" id="enew" style="flex:1">Create account</button></div>
+            <button class="link small" id="erst" style="align-self:flex-start">Forgot password?</button>
+          </div></details></div>`}
+    <div class="card"><h2>Teleprompter</h2><p class="muted small" style="margin:4px 0 10px">Reading speed: ${S.prefs.wpm} words a minute · text ${S.prefs.size}px. Change these any time from the ••• button while you read.</p>
+      <p class="small" style="margin:0">Tip: prop your phone at eye level and keep the words near the top of the screen, close to the camera, so it looks like you’re talking to them.</p></div>
+    <p class="small muted" style="text-align:center">Take One is a free tiny app from <a href="/" style="color:#00267F;font-weight:700">Shop Bajan</a>.</p>
+  </div>`;
+  $('#nm').onchange = e => { S.name = e.target.value.trim(); save(); route(); };
+  const busy = async (b, fn) => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } };
+  $('#g')?.addEventListener('click', e => busy(e.currentTarget, signInGoogle));
+  const em = () => $('#ae').value.trim(), pw = () => $('#ap').value;
+  $('#ein')?.addEventListener('click', e => { if (!em() || pw().length < 6) return toast('Add your email and a password (6+ characters)'); busy(e.currentTarget, () => signInEmail(em(), pw(), false)); });
+  $('#enew')?.addEventListener('click', e => { if (!em() || pw().length < 6) return toast('Add your email and a password (6+ characters)'); busy(e.currentTarget, () => signInEmail(em(), pw(), true, S.name)); });
+  $('#erst')?.addEventListener('click', async () => { if (!em()) return toast('Type your email first'); try { const { auth, au } = await fb(); await auth.sendPasswordResetEmail(au, em()); toast('Check your email for a reset link'); } catch (e) { authError(e); } });
+  $('#syncNow')?.addEventListener('click', async e => { e.currentTarget.disabled = true; await pushNow(); toast(Acc.status || 'Synced'); route(); });
+  $('#out')?.addEventListener('click', e => { const b = e.currentTarget; if (b.dataset.sure) return signOutAll(); b.dataset.sure = 1; b.textContent = 'Tap again to sign out'; });
+}
+
+/* ---------- Start ---------- */
+route();
+(async () => {
+  if (!S.acct?.uid && !localStorage.getItem('to-redirect')) return;
+  try {
+    const { auth, au } = await fb();
+    if (localStorage.getItem('to-redirect')) { localStorage.removeItem('to-redirect'); try { await auth.getRedirectResult(au); } catch (e) { authError(e); } if (isAccount(au.currentUser)) return afterSignIn(); }
+    if (isAccount(au.currentUser)) await startSync(); else if (S.acct?.uid) { S.acct = null; save(false); }
+    if ((location.hash.slice(1) || 'home').split('/')[0] !== 'prompt') route();
+  } catch (e) { console.warn(e); }
+})();
+addEventListener('online', () => pushNow());
+</script>
+</body>
+</html>

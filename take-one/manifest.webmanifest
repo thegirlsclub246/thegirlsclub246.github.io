@@ -1,0 +1,17 @@
+{
+  "name": "Take One: Scripts and Teleprompter",
+  "short_name": "Take One",
+  "description": "Write talking head video scripts and read them on a teleprompter while you film. By Shop Bajan.",
+  "id": "/take-one/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9EC",
+  "theme_color": "#00267F",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
