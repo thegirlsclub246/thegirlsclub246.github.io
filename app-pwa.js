@@ -1,6 +1,8 @@
 /* Shop Bajan apps (Hustle Kit, Hustle Cut, DepositProof): home screen + always up to date.
    Use:  <script src="/app-pwa.js" data-name="Hustle Cut" data-icon="icons/icon-192.png" defer></script>
    data-bar="off" hides the "Add to home screen" bar (Hustle Kit has its own guide).
+   data-sw="off" skips registering /sw.js, for apps that register their own service worker
+   (Home Purse, Study Pocket, Brain Basket, Shop Spark, Brain Basket Lite).
 
    1. Registers the site's service worker (/sw.js). It always asks the website first,
       so every site update shows straight away, and only uses saved copies when offline.
@@ -14,7 +16,8 @@
   var ICON = (me.dataset && me.dataset.icon) || "/icon-192.png";
   var BAR = !(me.dataset && me.dataset.bar === "off");
 
-  if ("serviceWorker" in navigator) {
+  var SW = !(me.dataset && me.dataset.sw === "off");
+  if (SW && "serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
   }
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
@@ -38,7 +41,15 @@
         return sig(a.join("\u0000"));
       });
     }
-    function typing() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+    /* Never reload while someone is busy: typing, a pop-up sheet open, or a half-filled box. */
+    function typing() {
+      var a = document.activeElement;
+      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+      if (document.querySelector("dialog[open], [role=dialog]:not([hidden]), .sheet:not([hidden]), .sheet-bg")) return true;
+      return Array.prototype.some.call(document.querySelectorAll("textarea, input:not([type]), input[type=text], input[type=number], input[type=email], input[type=search], input[type=tel], input[type=url]"), function (el) {
+        return el.offsetParent !== null && !el.readOnly && el.value !== el.defaultValue;
+      });
+    }
     function check() {
       if (busy || document.visibilityState !== "visible") return;
       busy = true;
