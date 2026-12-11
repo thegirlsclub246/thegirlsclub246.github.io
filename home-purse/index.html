@@ -465,7 +465,23 @@ function readStatement(text){
     return { date: findDate(r[cD] || ''), amt: round2(amt), note: note || 'Transaction', cat: guessCat(note, amt > 0), keep: true };
   }).filter(x => x.amt);
 }
-const isDup = t => live('tx').some(x => x.date === t.date && round2(x.amt) === round2(t.amt) && keyOf(x.note).slice(0, 12) === keyOf(t.note).slice(0, 12));
+// Pay can land early (or late). Money in that looks like a payday (close amount, within 12 days) counts as that payday,
+// so it isn't added twice and the payday moves on to next month.
+const near = (a, b) => Math.abs(num(a) - num(b)) <= Math.max(1, num(b) * 0.1);
+function paydayFor(t){
+  if (!(num(t.amt) > 0)) return null;
+  return live('bills').filter(b => b.kind === 'in' && near(t.amt, b.amt) && Math.abs(daysBetween(b.due, t.date)) <= 12)
+    .sort((a, b) => Math.abs(daysBetween(a.due, t.date)) - Math.abs(daysBetween(b.due, t.date)))[0] || null;
+}
+const paydayAlreadyIn = t => num(t.amt) > 0 && live('tx').some(x => /^b-/.test(x.id) && near(t.amt, x.amt) && Math.abs(daysBetween(x.date, t.date)) <= 12 && live('bills').some(b => b.kind === 'in' && x.id.startsWith('b-' + b.id + '-')));
+function addIncoming(t){
+  const b = paydayFor(t);
+  if (!b) return false;
+  put('tx', Object.assign({}, t, { id: 'b-' + b.id + '-' + b.due, cat: 'Income', note: t.note && !/^money in$/i.test(t.note) ? t.note : b.name }));
+  const n = nextDate(b.due, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
+  return true;
+}
+const isDup = t => paydayAlreadyIn(t) || live('tx').some(x => x.date === t.date && round2(x.amt) === round2(t.amt) && keyOf(x.note).slice(0, 12) === keyOf(t.note).slice(0, 12));
 
 /* =====================================================================
    Lock & sync: Firebase sign-in (Google or email) + family vault
@@ -921,6 +937,7 @@ window.EditTx = (id, preset) => {
     if (mode === 'move') { item.to = bg.querySelector('#tT').value; if (!item.to || item.to === item.acct) return toast('Pick two different accounts'); }
     if (id && t.cat !== cat && mode !== 'move') learnCat(note, cat);
     if (id && txPart(t.date) !== txPart(item.date)) { put('tx', { id: t.id, del: 1, date: t.date }); }
+    if (!id && mode === 'in' && addIncoming(item)) return done('Saved. Your payday is marked as in.');
     put('tx', item); done('Saved');
   };
   if (id) bg.querySelector('#tDel').onclick = () => { del('tx', id); done('Deleted'); };
@@ -936,6 +953,7 @@ window.EditBill = (id, kind) => {
     <label class="f">${isIn ? 'Goes into' : 'Paid from'}</label><select class="fld" id="bF">${acctOpts(b.acct)}</select>
     ${isIn ? '' : `<label class="f">Type</label><select class="fld" id="bC">${catOpts(b.cat)}</select>`}
     <label class="chk" style="margin-top:14px"><input type="checkbox" id="bAuto" ${b.auto ? 'checked' : ''}> ${isIn ? 'Paid in by itself (add it on the day)' : 'Comes out by itself (add it on the day)'}</label>
+    ${isIn ? '<p class="muted tiny">If pay lands early, paste the bank’s alert and Home Purse marks this payday as in, so it’s never counted twice.</p>' : ''}
     <div class="sp"></div><button class="btn full" id="bGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="bDel">Remove</button>` : ''}`);
   bg.querySelector('#bGo').onclick = () => {
     const name = bg.querySelector('#bN').value.trim(), amt = num(bg.querySelector('#bA').value); if (!name || !amt) return toast('Add a name and amount');
@@ -1013,17 +1031,17 @@ window.UsedUp = id => { del('pantry', id); route(); };
 
 /* --- reviewing a list before adding (alerts, statements) --- */
 function reviewTx(items, title, defaultAcct){
-  items.forEach(i => { i.dup = isDup(i); if (i.dup) i.keep = false; });
+  items.forEach(i => { i.dup = isDup(i); if (i.dup) i.keep = false; const pd = !i.dup && paydayFor(i); if (pd) { i.payday = pd.name; i.cat = 'Income'; } });
   const bg = sheet(`<h2>${esc(title)}</h2><p class="muted">Check these, untick any you don’t want, then add.</p>
     <label class="f">Account</label><select class="fld" id="rA">${acctOpts(defaultAcct)}</select>
     <ul class="list" style="margin-top:8px">${items.map((t, i) => `<li class="item"><input type="checkbox" data-i="${i}" ${t.keep ? 'checked' : ''} style="width:22px;height:22px;accent-color:#00267F">
-      <div class="grow"><div class="t">${esc(t.note)}</div><div class="muted tiny">${niceDate(t.date)} · ${esc(t.cat)}${t.dup ? ' · <span class="pill coral">already added</span>' : ''}${t.last4 && !t.acct ? ' · ending ' + esc(t.last4) : ''}</div></div>
+      <div class="grow"><div class="t">${esc(t.note)}</div><div class="muted tiny">${niceDate(t.date)} · ${esc(t.cat)}${t.dup ? ' · <span class="pill coral">already added</span>' : ''}${t.payday ? ' · <span class="pill green">' + esc(t.payday) + ' came in</span>' : ''}${t.last4 && !t.acct ? ' · ending ' + esc(t.last4) : ''}</div></div>
       <div class="amt ${t.amt > 0 ? 'in' : ''}">${money(t.amt, { plus: true })}</div></li>`).join('')}</ul>
     <button class="btn full" id="rGo">Add ${items.filter(i => i.keep).length}</button>`);
   bg.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { items[c.dataset.i].keep = c.checked; bg.querySelector('#rGo').textContent = 'Add ' + items.filter(i => i.keep).length; });
   bg.querySelector('#rGo').onclick = () => {
     const acct = bg.querySelector('#rA').value; let n = 0;
-    for (const t of items.filter(i => i.keep)) { put('tx', { id: newId() + n, date: t.date, amt: round2(t.amt), acct: t.acct || acct, cat: t.cat, note: t.note, by: Me.uid }); n++; }
+    for (const t of items.filter(i => i.keep)) { const tx = { id: newId() + n, date: t.date, amt: round2(t.amt), acct: t.acct || acct, cat: t.cat, note: t.note, by: Me.uid }; if (!addIncoming(tx)) put('tx', tx); n++; }
     done(n ? `Added ${n}` : 'Nothing added');
   };
 }
