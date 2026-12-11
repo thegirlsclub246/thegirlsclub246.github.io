@@ -56,7 +56,7 @@ service cloud.firestore {
       allow create: if realUser() && hid.size() == 10 && request.resource.data.owner == request.auth.uid
         && request.resource.data.members == [request.auth.uid];
       allow update: if realUser() && (
-        (request.auth.uid in resource.data.members && request.resource.data.owner == resource.data.owner
+        (request.auth.uid in resource.data.members && (request.resource.data.owner == resource.data.owner || resource.data.owner == request.auth.uid)
           && request.resource.data.salt == resource.data.salt && request.resource.data.members.size() <= 6)
         || (!(request.auth.uid in resource.data.members)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'joinToken'])
