@@ -108,7 +108,7 @@ button{cursor:pointer}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1;min-width:max-content;border:0;background:none;padding:14px clamp(8px,2.5vw,14px);font-size:clamp(14px,3.8vw,15.5px);font-weight:600;color:var(--muted);border-bottom:3px solid transparent}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sun)}
-@media (max-width:520px){.tabs{display:grid;grid-template-columns:repeat(3,1fr)}.tabs button{min-width:0;padding:12px 6px}}
+@media (max-width:520px){.tabs{display:grid;grid-template-columns:repeat(4,1fr)}.tabs button{min-width:0;padding:12px 6px}}
 .pane{display:none;padding:18px;flex-direction:column;gap:18px}
 .pane.on{display:flex}
 .pane h3{font-size:18px}
@@ -124,6 +124,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--sea);width:18px;height
 .list .it{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:14px;font-variant-numeric:tabular-nums}
 .list .it:hover{background:var(--sea-soft)}
 .list .it button{margin-left:auto;border:0;background:none;color:var(--sea);font-weight:600;font-size:13px}
+.ov{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+.ov .ovtop{display:flex;align-items:center;gap:8px;font-size:14px}
+.ov .ovtop b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov .ovtop button{margin-left:auto;border:0;background:none;color:var(--cut);font-weight:600;font-size:13px}
+.ov .ovat{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#ovList{max-height:none;border:0;padding:0;gap:10px}
 .list .it .tag{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--cut-soft);color:var(--cut);white-space:nowrap}
 .clips .it{gap:8px}
 .clips .cname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
@@ -241,6 +247,7 @@ body{font-weight:500}
         <button role="tab" data-tab="cuts" aria-selected="false">Cuts</button>
         <button role="tab" data-tab="caps" aria-selected="false">Captions</button>
         <button role="tab" data-tab="fx" aria-selected="false">Effects</button>
+        <button role="tab" data-tab="ov" aria-selected="false">Overlays</button>
         <button role="tab" data-tab="sound" aria-selected="false">Sound</button>
         <button role="tab" data-tab="export" aria-selected="false">Save</button>
       </div>
@@ -472,6 +479,16 @@ body{font-weight:500}
             <h3>Colour</h3>
             <p class="hint">A filter over the whole video.</p>
           </div>
+          <label class="toggle"><input type="checkbox" id="evenOn" checked> Even colour all the way through</label>
+          <p class="hint" style="margin-top:-6px">Smooths out light that jumps or changes between clips, so the whole video matches.</p>
+          <div class="field">
+            <label>Auto beauty</label>
+            <div class="seg" id="beauty">
+              <button data-b="0" aria-pressed="true">Off</button>
+              <button data-b="0.5" aria-pressed="false">Soft glow</button>
+              <button data-b="1" aria-pressed="false">Full glam</button>
+            </div>
+          </div>
           <div class="seg" id="filter">
             <button data-f="none" aria-pressed="true">Natural</button>
             <button data-f="vivid" aria-pressed="false">Vivid</button>
@@ -498,6 +515,22 @@ body{font-weight:500}
           </div>
           <label class="toggle"><input type="checkbox" id="progOn"> Progress bar along the bottom</label>
         </div>
+      </div>
+
+      <!-- Overlays: pictures and screen recordings on top of the video -->
+      <div class="pane" data-pane="ov">
+        <div>
+          <h3>Overlays</h3>
+          <p class="hint">Show your products, website pages or a screen recording on top of your video while you talk about them.</p>
+        </div>
+        <button class="btn sun" id="ovAuto">✨ Add them for me from my website</button>
+        <p class="hint" id="ovAutoHint" style="margin-top:-6px">We listen for what you talk about (like "guide", "1K", "Christmas" or "Shop Bajan") and show the matching picture right then. Needs captions first.</p>
+        <div class="row">
+          <label class="btn ghost small">+ Add a picture or screen recording<input type="file" id="ovFile" accept="image/*,video/*,.mov,.mp4,.webm" multiple hidden></label>
+          <button class="btn ghost small hidden" id="ovScreen">Record my screen</button>
+        </div>
+        <p class="hint" id="ovPhoneTip">To show your website: open shopbajanbb.com, record your screen with your phone's screen recorder, then add that video here. It goes in at the spot where the video is paused.</p>
+        <div class="list" id="ovList"></div>
       </div>
 
       <!-- Sound -->
@@ -636,7 +669,7 @@ const S = {
   maxClip: 0,
   words: [], groups: [], capOn: true, style: "bold", anim: "pop", emoji: false, accent: CONFIG.captionColours[0], perGroup: 3, capY: 0.7, capSize: 1,
   zoomOn: true, density: 1, zoomAmt: 0.14, zooms: [], zoomOff: new Set(),
-  filter: "none", vig: false, grain: false, trans: "none", prog: false,
+  filter: "none", even: true, beauty: 0, evenTarget: null, broll: [], vig: false, grain: false, trans: "none", prog: false,
   intro: "punch", hook: "", hookDur: 3, hookStyle: "sticker",
   ratio: "9:16", fit: "fill", res: 1080,
   sfx: "none", sfxVol: 0.5, introSfx: "none", music: "none", musVol: 0.35, duck: true,
@@ -843,6 +876,7 @@ async function addClips(files, append) {
   clips.push(...fresh);
   $("#upload").classList.add("hidden"); $("#editor").classList.add("on");
   await rebuildTimeline(!append);
+  S.evenTarget = null; sampleColour().catch(e => console.warn(e));
 }
 function busyUpload(on) { const b = $("#drop b"); b.textContent = on ? "Opening…" : "Pick your clips"; }
 
@@ -1293,7 +1327,62 @@ function drawVideo(g, src, sw, sh, t, o) {
     x = clamp(W / 2 - dw / 2, W - dw, 0) + sx; y = clamp(H * 0.4 - dh * 0.4, H - dh, 0) + sy;
   }
   try { g.drawImage(src, x, y, dw, dh); } catch (e) {}
+  if (S.even) evenColour(g, src, sw, sh, o);
+  if (S.beauty) beautify(g);
   applyFilter(g, src, x, y, dw, dh, sw, sh);
+}
+/* ---------- even colour + auto beauty ---------- */
+let meanCv = null, meanState = null, midCv = null;
+function frameMean(src, sw, sh) {
+  if (!meanCv) { meanCv = document.createElement("canvas"); meanCv.width = meanCv.height = 8; }
+  const m = meanCv.getContext("2d", { willReadFrequently: true });
+  try { m.drawImage(src, sw * 0.15, sh * 0.1, sw * 0.7, sh * 0.8, 0, 0, 8, 8); const d = m.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } return [r / 64 / 255, gg / 64 / 255, b / 64 / 255]; } catch (e) { return null; }
+}
+function evenColour(g, src, sw, sh, o) {
+  const tg = S.evenTarget; if (!tg) return;
+  const now = frameMean(src, sw, sh); if (!now) return;
+  // smooth over about half a second so it never flickers; start fresh after a jump
+  if (!meanState || Math.abs(o - meanState.o) > 0.6) meanState = { o, m: now };
+  else { const a = 1 - Math.exp(-Math.max(0, o - meanState.o) / 0.5); meanState.m = meanState.m.map((v, i) => v + (now[i] - v) * a); meanState.o = o; }
+  const m = meanState.m, gain = m.map((v, i) => clamp(tg[i] / Math.max(v, 0.02), 0.82, 1.22));
+  if (gain.every(v => Math.abs(v - 1) < 0.02)) return;
+  const top = Math.max(...gain), L = (m[0] + m[1] + m[2]) / 3;
+  g.save();
+  const mul = top > 1 ? gain.map(v => v / top) : gain;
+  if (mul.some(v => v < 0.995)) { g.globalCompositeOperation = "multiply"; g.fillStyle = `rgb(${mul.map(v => Math.round(v * 255)).join(",")})`; g.fillRect(0, 0, W, H); }
+  if (top > 1.005) { const sc = clamp(1 - (1 - Math.min(0.98, L * top)) / (1 - Math.min(L, 0.97)), 0, 0.35); g.globalCompositeOperation = "screen"; const v = Math.round(sc * 255); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, 0, W, H); }
+  g.restore();
+}
+function beautify(g) {
+  const b = S.beauty;
+  if (!midCv) midCv = document.createElement("canvas");
+  const w = Math.max(32, Math.round(W / 7)), h = Math.max(32, Math.round(H / 7));
+  if (midCv.width !== w || midCv.height !== h) { midCv.width = w; midCv.height = h; }
+  const m = midCv.getContext("2d"); m.imageSmoothingEnabled = true; m.imageSmoothingQuality = "high";
+  try { m.clearRect(0, 0, w, h); m.drawImage(g.canvas, 0, 0, W, H, 0, 0, w, h); } catch (e) { return; }
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.globalCompositeOperation = "lighten"; g.globalAlpha = 0.34 * b; g.drawImage(midCv, 0, 0, W, H);     // softens dark spots and fine lines
+  g.globalCompositeOperation = "soft-light"; g.globalAlpha = 0.2 * b; g.fillStyle = "#ffcfae"; g.fillRect(0, 0, W, H); // warm, even skin
+  g.globalCompositeOperation = "screen"; g.globalAlpha = 0.06 * b; g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); // a little brighter
+  g.restore();
+}
+// The colour the whole video should match: the middle of frames sampled across every clip.
+async function sampleColour() {
+  const all = [];
+  for (const c of clips) {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = c.url;
+    try { await Promise.race([once(v, "loadeddata"), sleep(5000)]); } catch (e) {}
+    const n = Math.max(3, Math.min(8, Math.round(c.dur / 4)));
+    for (let i = 0; i < n; i++) {
+      v.currentTime = c.dur * (i + 0.5) / n; await Promise.race([once(v, "seeked"), sleep(1500)]);
+      const mm = v.videoWidth && frameMean(v, v.videoWidth, v.videoHeight); if (mm) all.push(mm);
+    }
+    v.removeAttribute("src"); v.load();
+  }
+  if (!all.length) return;
+  S.evenTarget = [0, 1, 2].map(i => { const a = all.map(x => x[i]).sort((p, q) => p - q); return a[Math.floor(a.length / 2)]; });
+  meanState = null; draw();
 }
 function applyFilter(g, src, x, y, dw, dh, sw, sh) {
   const f = S.filter;
@@ -1335,12 +1424,129 @@ function drawOverlays(g, o) {
   if (flash) { g.fillStyle = `rgba(255,255,255,${flash.toFixed(3)})`; g.fillRect(0, 0, W, H); }
 }
 
+/* ---------- overlays: pictures and screen recordings ---------- */
+const SITE_PICS = [ // pictures from shopbajanbb.com, and the words that bring each one up
+  { name: "The $0 to 1K guide", src: "/1k-month/cover.jpg", words: ["0 to 1k", "zero to 1k", "1k", "1000", "one thousand", "a thousand"] },
+  { name: "The 5K Month", src: "/img/products/5k-month-10.jpg", words: ["5k", "5000", "five thousand"] },
+  { name: "Christmas Sales Kit", src: "/christmas-kit/kit.jpg", words: ["christmas", "holiday", "holidays"] },
+  { name: "Get Paid in Barbados", src: "/get-paid/cover.jpg", words: ["get paid", "getting paid", "paypal", "stripe", "payments"] },
+  { name: "Reel Kit", src: "/img/products/reel-kit-9.jpg", words: ["reel", "reels", "faceless"] },
+  { name: "Email Kit", src: "/img/products/email-kit-9.jpg", words: ["email", "emails"] },
+  { name: "Money Tracker", src: "/img/products/track-kit-9.jpg", words: ["tracker", "tracking", "budget"] },
+  { name: "Shop Bajan", src: "/img/shop-bajan-logo.png", words: ["shop bajan"] },
+  { name: "Free guides", src: "/img/shop-bajan-share.jpg", words: ["guides", "digital products", "digital product"] },
+];
+let ovSeq = 0;
+async function addBroll(file, opts) {
+  const isUrl = typeof file === "string";
+  const isVid = !isUrl && (/^video\//.test(file.type) || /\.(mov|mp4|m4v|webm)$/i.test(file.name || ""));
+  const url = isUrl ? file : URL.createObjectURL(file);
+  const it = { id: ++ovSeq, kind: isVid ? "video" : "img", name: (opts && opts.name) || file.name || "Overlay", url, file: isUrl ? null : file,
+    o: opts && opts.o != null ? opts.o : (S.segs.length ? srcToOut(curT()) : 0), dur: 3.5, pos: (opts && opts.pos) || (isVid ? "full" : "top"), auto: !!(opts && opts.auto) };
+  if (isVid) {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = url;
+    try { await Promise.race([once(v, "loadeddata"), sleep(8000)]); } catch (e) {}
+    if (!v.videoWidth) { toast(`We couldn't open ${it.name}. Try saving it as MP4.`); return null; }
+    it.el = v; it.dur = clamp(isFinite(v.duration) ? v.duration : 6, 1, 20);
+  } else {
+    const im = new Image(); im.src = url;
+    try { await im.decode(); } catch (e) { toast(`We couldn't open ${it.name}.`); return null; }
+    it.el = im;
+  }
+  it.o = clamp(it.o, 0, Math.max(0, S.outDur - 0.5)); it.dur = Math.min(it.dur, Math.max(1, S.outDur - it.o));
+  S.broll.push(it); S.broll.sort((a, b) => a.o - b.o); renderBroll(); resetSaved(); draw();
+  return it;
+}
+function brollAt(o) { return S.broll.filter(b => o >= b.o && o < b.o + b.dur); }
+function drawBroll(g, o) {
+  for (const b of brollAt(o)) {
+    let src = b.el, sw = b.el.videoWidth || b.el.naturalWidth, sh = b.el.videoHeight || b.el.naturalHeight;
+    if (b.kind === "video" && S.exporting === "fast") { if (!b.frame) continue; src = b.frame; sw = b.frame.videoWidth || b.frame.width; sh = b.frame.videoHeight || b.frame.height; }
+    if (!sw || !sh) continue;
+    const p = o - b.o, fade = clamp(Math.min(p / 0.18, (b.dur - p) / 0.18), 0, 1), pop = 0.92 + 0.08 * ease(clamp(p / 0.25, 0, 1));
+    g.save(); g.globalAlpha = fade;
+    if (b.pos === "full") {
+      const bg = smallCopy(src, sw, sh); g.imageSmoothingEnabled = true; g.drawImage(bg, -W * 0.05, -H * 0.05, W * 1.1, H * 1.1);
+      g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, 0, W, H);
+      const same = Math.abs(sw / sh - W / H) < 0.08, sc = same ? Math.max(W / sw, H / sh) : Math.min(W / sw, H / sh) * 0.94;
+      const dw = sw * sc, dh = sh * sc; try { g.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); } catch (e) {}
+    } else {
+      const maxW = W * 0.8, maxH = H * 0.42, sc = Math.min(maxW / sw, maxH / sh) * pop, dw = sw * sc, dh = sh * sc, x = (W - dw) / 2, y = H * 0.29 - dh / 2;
+      const r = 28 * U, bw = 8 * U;
+      g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 40 * U; g.shadowOffsetY = 12 * U;
+      g.fillStyle = "#ffffff"; roundRect(g, x - bw, y - bw, dw + bw * 2, dh + bw * 2, r + bw); g.fill();
+      g.shadowColor = "transparent"; g.save(); roundRect(g, x, y, dw, dh, r); g.clip(); try { g.drawImage(src, x, y, dw, dh); } catch (e) {} g.restore();
+    }
+    g.restore();
+  }
+}
+// Keep overlay videos in step with the main video while you watch.
+function syncBroll() {
+  const o = S.segs.length ? srcToOut(curT()) : 0;
+  for (const b of S.broll) {
+    if (b.kind !== "video") continue;
+    const on = o >= b.o && o < b.o + b.dur, want = clamp(o - b.o, 0, Math.max(0, (b.el.duration || b.dur) - 0.05));
+    if (on && S.playing) { if (b.el.paused) b.el.play().catch(() => {}); if (Math.abs(b.el.currentTime - want) > 0.3) b.el.currentTime = want; }
+    else { if (!b.el.paused) b.el.pause(); if (on && Math.abs(b.el.currentTime - want) > 0.08 && !b.el.seeking) b.el.currentTime = want; }
+  }
+}
+function escHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function renderBroll() {
+  const el = $("#ovList"); if (!el) return;
+  el.classList.toggle("hidden", !S.broll.length);
+  el.innerHTML = S.broll.map(b => `<div class="ov" data-id="${b.id}">
+    <div class="ovtop"><b>${b.kind === "video" ? "🎬" : "🖼️"} ${escHtml(b.name)}</b>${b.auto ? '<span class="tag" style="background:#fff3c7;color:#00267F;font-size:12px;border-radius:6px;padding:1px 6px">auto</span>' : ""}<button data-rm>Remove</button></div>
+    <div class="row" style="gap:6px">
+      <button class="btn ghost small" data-t="-1">−1s</button><span class="ovat">at ${fmt(b.o, 1)} for ${b.dur.toFixed(1)}s</span><button class="btn ghost small" data-t="1">+1s</button>
+      <button class="btn ghost small" data-now>Move here</button>
+    </div>
+    <div class="row" style="gap:6px">
+      <div class="seg" style="flex:1"><button data-pos="top" aria-pressed="${b.pos === "top"}">Top box</button><button data-pos="full" aria-pressed="${b.pos === "full"}">Full screen</button></div>
+      <div class="seg"><button data-len="-1">Shorter</button><button data-len="1">Longer</button></div>
+    </div></div>`).join("");
+  $$("#ovList .ov").forEach(row => {
+    const b = S.broll.find(x => x.id === +row.dataset.id);
+    const upd = () => { b.o = clamp(b.o, 0, Math.max(0, S.outDur - 0.3)); b.dur = clamp(b.dur, 0.5, Math.max(0.5, S.outDur - b.o)); S.broll.sort((p, q) => p.o - q.o); renderBroll(); resetSaved(); seekTo(outToSrc(b.o + Math.min(0.4, b.dur / 2)), true); };
+    row.querySelector("[data-rm]").onclick = () => { S.broll = S.broll.filter(x => x !== b); if (b.el.pause) b.el.pause(); renderBroll(); resetSaved(); draw(); };
+    row.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { b.o += +x.dataset.t; upd(); });
+    row.querySelector("[data-now]").onclick = () => { b.o = srcToOut(curT()); upd(); };
+    row.querySelectorAll("[data-pos]").forEach(x => x.onclick = () => { b.pos = x.dataset.pos; upd(); });
+    row.querySelectorAll("[data-len]").forEach(x => x.onclick = () => { b.dur += +x.dataset.len; upd(); });
+  });
+}
+// Listen to what was said and put the matching website picture on screen at that moment.
+async function autoBroll() {
+  if (!S.words.length) { toast("Make the captions first (Captions tab), so we know what you said. Then tap this again.", 6000); const t = $$(".tabs button").find(b => b.dataset.tab === "caps"); if (t) t.click(); return; }
+  const live = S.words.filter(w => !w.cut);
+  const toks = live.map(w => norm(w.text).replace(/[^a-z0-9]/g, ""));
+  const same = (tok, p) => tok === p || (/^\d+k$/.test(p) && (tok === p.slice(0, -1) + "k" || tok === p.slice(0, -1) + "000"));
+  const used = [], picks = [];
+  for (const pic of SITE_PICS) {
+    if (S.broll.some(b => b.url === pic.src)) continue;
+    let hit = -1;
+    for (const phrase of pic.words) {
+      const parts = phrase.split(" ").map(x => x.replace(/[^a-z0-9]/g, ""));
+      for (let i = 0; i + parts.length <= toks.length; i++) if (parts.every((p, j) => same(toks[i + j], p))) { hit = i; break; }
+      if (hit > -1) break;
+    }
+    if (hit < 0) continue;
+    const o = Math.max(0, srcToOut(live[hit].start) - 0.15);
+    if (used.some(u => Math.abs(u - o) < 3.6)) continue;
+    used.push(o); picks.push({ pic, o });
+  }
+  if (!picks.length) { toast("We didn't hear any of your products named. Add a picture yourself with + Add a picture.", 6000); return; }
+  const n = Math.min(5, picks.length);
+  for (const { pic, o } of picks.slice(0, n)) await addBroll(pic.src, { name: pic.name, o, pos: "top", auto: true });
+  toast(`Added ${n} picture${n > 1 ? "s" : ""} from your website. Move or remove any of them below.`, 6000);
+}
+
 /* ---------- drawing ---------- */
 function drawScene(g, src, sw, sh, t, o) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.shadowColor = "transparent";
   g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
   if (src && sw) drawVideo(g, src, sw, sh, t, o);
+  drawBroll(g, o);
   drawOverlays(g, o);
   if (S.capOn && S.groups.length) drawCaption(g, t);
   drawHook(g, o);
@@ -1504,7 +1710,7 @@ function tick() {
     }
     if (S.exporting === "live") { const p = srcToOut(curT()) / S.outDur; $("#expBar i").style.width = (p * 100).toFixed(1) + "%"; }
   }
-  if (S.exporting !== "fast") draw();
+  if (S.exporting !== "fast") { if (S.broll.length) syncBroll(); draw(); }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
@@ -1868,6 +2074,28 @@ async function exportFast() {
   // work out which clip and moment each output frame comes from
   const runs = []; let run = null;
   for (let i = 0; i < N; i++) { const o = i / FPS, t = outToSrc(o), k = clipAt(t); if (!run || run.k !== k) { run = { k, frames: [] }; runs.push(run); } run.frames.push({ o, t }); }
+  // overlay videos: read their frames in step with the main video
+  for (const b of S.broll) {
+    b.frame = null; b.reader = null;
+    if (b.kind !== "video" || !b.file) continue;
+    try {
+      const inp = new MB.Input({ source: new MB.BlobSource(b.file), formats: MB.ALL_FORMATS }), vt = await inp.getPrimaryVideoTrack();
+      if (!vt || !(await vt.canDecode())) continue;
+      const idx = []; for (let i = 0; i < N; i++) { const o = i / FPS; if (o >= b.o && o < b.o + b.dur) idx.push(i); }
+      const sc = Math.min(1, 1280 / Math.max(vt.displayWidth, vt.displayHeight));
+      const sink = new MB.CanvasSink(vt, { width: Math.round(vt.displayWidth * sc / 2) * 2, height: Math.round(vt.displayHeight * sc / 2) * 2, fit: "fill", poolSize: 2 });
+      let first = await inp.getFirstTimestamp().catch(() => 0); if (!isFinite(first) || first < 0) first = 0;
+      b.idx = idx; b.next = 0; b.reader = sink.canvasesAtTimestamps(idx.map(i => first + clamp(i / FPS - b.o, 0, b.dur - 0.001)))[Symbol.asyncIterator]();
+    } catch (e) { console.warn("overlay video", e); }
+  }
+  const stepBroll = async i => {
+    for (const b of S.broll) {
+      if (b.kind !== "video") continue;
+      if (b.reader) { if (b.idx[b.next] === i) { const r = await b.reader.next(); b.next++; if (r.value) b.frame = r.value.canvas; } continue; }
+      const o = i / FPS; if (o < b.o || o >= b.o + b.dur) continue; // can't be read fast: step the video itself
+      b.el.pause(); b.el.currentTime = clamp(o - b.o, 0, Math.max(0, (b.el.duration || b.dur) - 0.05)); await Promise.race([once(b.el, "seeked"), sleep(600)]); b.frame = b.el;
+    }
+  };
   let done = 0, last = null, lastW = 0, lastH = 0, t0 = performance.now();
   for (const r of runs) {
     const c = clips[r.k];
@@ -1879,6 +2107,7 @@ async function exportFast() {
       if (S.cancel) { await output.cancel(); return null; }
       const f = r.frames[j++];
       if (wc) { last = wc.canvas; lastW = wc.canvas.width; lastH = wc.canvas.height; }
+      if (S.broll.length) await stepBroll(Math.round(f.o * FPS));
       drawScene(ctx, last, lastW, lastH, f.t, f.o);
       await vsrc.add(f.o, 1 / FPS);
       done++;
@@ -1992,12 +2221,47 @@ $("#shareBtn").onclick = async () => {
 };
 window.addEventListener("beforeunload", e => { if (S.exporting) { e.preventDefault(); e.returnValue = ""; } });
 
+/* ---------- even colour, beauty, overlays: controls ---------- */
+$("#evenOn").checked = S.even;
+$("#evenOn").onchange = e => { S.even = e.target.checked; meanState = null; resetSaved(); draw(); };
+$$("#beauty button").forEach(b => b.onclick = () => { S.beauty = +b.dataset.b; $$("#beauty button").forEach(x => x.setAttribute("aria-pressed", x === b)); resetSaved(); draw(); });
+$("#ovFile").onchange = async e => { const fs = [...e.target.files]; e.target.value = ""; if (!S.segs.length) return toast("Add your main video first."); let n = 0; for (const f of fs) if (await addBroll(f)) n++; if (n) toast("Added. It starts where the video is paused. Move it below if you need to."); };
+$("#ovAuto").onclick = () => autoBroll();
+if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+  $("#ovScreen").classList.remove("hidden"); $("#ovPhoneTip").textContent = "Record my screen lets you pick a window, like your website, and records it until you press Stop sharing. It goes in where the video is paused.";
+  $("#ovScreen").onclick = async () => {
+    if (!S.segs.length) return toast("Add your main video first.");
+    let st; try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false }); } catch (e) { return; }
+    const type = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+    const r = new MediaRecorder(st, type ? { mimeType: type } : undefined), ch = [];
+    r.ondataavailable = e => e.data.size && ch.push(e.data);
+    r.onstop = async () => { st.getTracks().forEach(t => t.stop()); const t = (r.mimeType || "video/webm").split(";")[0]; if (await addBroll(new File(ch, "Screen recording." + (t.includes("mp4") ? "mp4" : "webm"), { type: t }), { pos: "full" })) toast("Screen recording added."); };
+    st.getVideoTracks()[0].onended = () => r.state !== "inactive" && r.stop();
+    r.start(500); toast("Recording your screen. Press Stop sharing when you're done.", 5000);
+  };
+}
+renderBroll();
+// A take sent from Take One (our teleprompter app) opens here straight away.
+(async () => {
+  if (new URLSearchParams(location.search).get("from") !== "take-one") return;
+  try {
+    const db = await new Promise((res, rej) => { const q = indexedDB.open("sb-handoff", 1); q.onupgradeneeded = () => q.result.createObjectStore("files"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    const rec = await new Promise((res, rej) => { const q = db.transaction("files").objectStore("files").get("take"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    history.replaceState(null, "", location.pathname);
+    if (!rec || !rec.blob) return;
+    if (rec.script) $("#script").value = rec.script;
+    await addClips([new File([rec.blob], rec.name || "take.mp4", { type: rec.blob.type || "video/mp4" })]);
+    db.transaction("files", "readwrite").objectStore("files").delete("take");
+    toast("Your take is in. Next: Captions tab, then Make captions for me. That also cuts the ummm.", 8000);
+  } catch (e) { console.warn("handoff", e); }
+})();
+
 /* ---------- start ---------- */
 renderLooks(); syncUI(); applyShape();
 window.addEventListener("load", () => setTimeout(loadMB, 1500)); // get the video tools ready in the background
 
 // for testing
-window.HustleCut = { S, setWords, recompute, clips, curT, detectFillers, applyLook, exportFast, renderAudio, dims, outToSrc, srcToOut };
+window.HustleCut = { addBroll, autoBroll, sampleColour, S, setWords, recompute, clips, curT, detectFillers, applyLook, exportFast, renderAudio, dims, outToSrc, srcToOut };
 </script>
 </body>
 </html>

@@ -445,14 +445,21 @@ function showTake(blob, type){
   const name = `${(P.title || 'take').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'take'}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}.${ext}`;
   const url = URL.createObjectURL(blob); const file = new File([blob], name, { type });
   const canShare = navigator.canShare?.({ files: [file] });
-  sheet(`<h2>Nice take!</h2><p class="muted small" style="margin-top:4px">Save it to your phone, then edit and post it in your usual app.</p>
-    <video src="${url}" controls playsinline style="width:100%;max-height:46vh;border-radius:14px;background:#000;margin:10px 0"></video>
-    <div class="stack" style="gap:10px">${canShare ? '<button class="btn block" id="shr">Save or share video</button>' : ''}
-    <a class="btn ${canShare ? 'ghost' : ''} block" href="${url}" download="${name}">Download video</a>
+  sheet(`<h2>Nice take!</h2><p class="muted small" style="margin-top:4px">Edit it now: we cut the pauses and the ummm, add captions, even colour, a glow and pictures from your website. Or save it as it is.</p>
+    <video src="${url}" controls playsinline style="width:100%;max-height:42vh;border-radius:14px;background:#000;margin:10px 0"></video>
+    <div class="stack" style="gap:10px"><button class="btn block" id="toCut">✂️ Edit it, ready to post</button>
+    ${canShare ? '<button class="btn ghost block" id="shr">Save or share as it is</button>' : ''}
+    <a class="btn ghost block" href="${url}" download="${name}">Download as it is</a>
     <button class="btn ghost block" id="again">Do another take</button></div>`, el => {
+      $('#toCut', el).onclick = async () => { try { await handoff(blob, name, P.text); location.href = '/hustle-cut/app/?from=take-one'; } catch (e) { console.warn(e); toast('Couldn’t open the editor. Save the video, then open it in Hustle Cut.'); } };
       $('#shr', el)?.addEventListener('click', () => navigator.share({ files: [file], title: P.title || 'My take' }).catch(() => {}));
       $('#again', el).onclick = () => { closeSheet(); P.pos = 0; P.layout(); };
     });
+}
+// Hands the take to Hustle Cut (same website, so it never leaves the phone).
+function handoff(blob, name, script){
+  return new Promise((res, rej) => { const q = indexedDB.open('sb-handoff', 1); q.onupgradeneeded = () => q.result.createObjectStore('files'); q.onerror = () => rej(q.error);
+    q.onsuccess = () => { const tx = q.result.transaction('files', 'readwrite'); tx.objectStore('files').put({ blob, name, script, at: Date.now() }, 'take'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }; });
 }
 function promptSettings(after){
   const pr = S.prefs;
