@@ -225,8 +225,17 @@ function totals(){
 }
 
 /* ---------- bills & paydays ---------- */
-const REPEATS = { once:'Once', weekly:'Every week', fortnightly:'Every 2 weeks', monthly:'Every month', yearly:'Every year' };
+const REPEATS = { once:'Once', weekly:'Every week', fortnightly:'Every 2 weeks', monthly:'Every month', gov:'Barbados government pay days', yearly:'Every year' };
+// Monthly salary dates from the Barbados Treasury Department (treasury.gov.bb, Pay Days 2026 and 2027).
+const GOV_PAY = ['2026-01-23','2026-02-25','2026-03-25','2026-04-24','2026-05-26','2026-06-25','2026-07-24','2026-08-25','2026-09-25','2026-10-26','2026-11-25','2026-12-18',
+  '2027-01-25','2027-02-25','2027-03-24','2027-04-26','2027-05-25','2027-06-24','2027-07-26','2027-08-25','2027-09-24','2027-10-25','2027-11-25','2027-12-20'];
+function nextGov(after){
+  const hit = GOV_PAY.find(d => d > after); if (hit) return hit;
+  const x = parseYmd(after); x.setDate(1); x.setMonth(x.getMonth() + 1); x.setDate(25); return ymd(x);   // past the published calendar: the 25th until it's updated
+}
+const govFrom = d => GOV_PAY.find(x => x >= d) || nextGov(d);
 function nextDate(d, r){
+  if (r === 'gov') return nextGov(d);
   if (r === 'weekly') return addDays(d, 7);
   if (r === 'fortnightly') return addDays(d, 14);
   const x = parseYmd(d); const day = x.getDate();
@@ -234,13 +243,13 @@ function nextDate(d, r){
   if (r === 'yearly') { x.setFullYear(x.getFullYear()+1); return ymd(x); }
   return null;
 }
-const perMonth = b => num(b.amt) * ({ weekly: 52/12, fortnightly: 26/12, monthly: 1, yearly: 1/12, once: 0 }[b.repeat] ?? 0);
+const perMonth = b => num(b.amt) * ({ weekly: 52/12, fortnightly: 26/12, monthly: 1, gov: 1, yearly: 1/12, once: 0 }[b.repeat] ?? 0);
 function payBill(b, onDate){
   const date = onDate || b.due;
   const isIn = b.kind === 'in';
   put('tx', { id: 'b-' + b.id + '-' + b.due, date, amt: isIn ? num(b.amt) : -num(b.amt), acct: b.acct || firstAccount(), cat: b.cat || (isIn ? 'Income' : guessCat(b.name, false)), note: b.name, by: Me.uid });
   // A payday is the day the money actually lands, so the next one is counted from that day.
-  const n = nextDate(isIn ? date : b.due, b.repeat);
+  const n = nextDate(isIn && b.repeat !== 'gov' ? date : (date > b.due ? date : b.due), b.repeat);
   if (n) put('bills', Object.assign({}, b, { due: n })); else del('bills', b.id);
 }
 // Bills set to "comes out by itself" are recorded on their due date, on whichever family phone opens the app first.
@@ -484,7 +493,7 @@ function addIncoming(t){
   const b = paydayFor(t);
   if (!b) return false;
   put('tx', Object.assign({}, t, { id: 'b-' + b.id + '-' + b.due, cat: 'Income', note: t.note && !/^money in$/i.test(t.note) ? t.note : b.name }));
-  const n = nextDate(t.date, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
+  const n = nextDate(b.repeat === 'gov' ? (t.date > b.due ? t.date : b.due) : t.date, b.repeat); n ? put('bills', Object.assign({}, b, { due: n })) : del('bills', b.id);
   return true;
 }
 const isDup = t => paydayAlreadyIn(t) || live('tx').some(x => x.date === t.date && round2(x.amt) === round2(t.amt) && keyOf(x.note).slice(0, 12) === keyOf(t.note).slice(0, 12));
@@ -975,9 +984,11 @@ window.EditBill = (id, kind) => {
     <label class="chk" style="margin-top:14px"><input type="checkbox" id="bAuto" ${b.auto ? 'checked' : ''}> ${isIn ? 'Paid in by itself (add it on the day)' : 'Comes out by itself (add it on the day)'}</label>
     ${isIn ? '<p class="muted tiny">Your payday is the day the money lands. When your bank alert comes in, paste it (or tap Got it) and that becomes the payday. It’s never counted twice, and the next one is counted from that day.</p>' : ''}
     <div class="sp"></div><button class="btn full" id="bGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="bDel">Remove</button>` : ''}`);
+  bg.querySelector('#bR').addEventListener('change', e => { if (e.target.value === 'gov') bg.querySelector('#bD').value = govFrom(today()); });
   bg.querySelector('#bGov')?.addEventListener('click', () => {
-    bg.querySelector('#bN').value = (myName() ? myName() + '’s ' : '') + 'government salary'; bg.querySelector('#bR').value = 'monthly'; bg.querySelector('#bAuto').checked = false;
-    bg.querySelector('#bD').focus(); toast('Now pick the date your next pay is due, and the amount');
+    bg.querySelector('#bN').value = (myName() ? myName() + '’s ' : '') + 'government salary'; bg.querySelector('#bR').value = 'gov'; bg.querySelector('#bAuto').checked = false;
+    bg.querySelector('#bD').value = govFrom(today());
+    bg.querySelector('#bA').focus(); toast('Pay dates filled in from the Treasury calendar. Now type the amount.');
   });
   bg.querySelector('#bGo').onclick = () => {
     const name = bg.querySelector('#bN').value.trim(), amt = num(bg.querySelector('#bA').value); if (!name || !amt) return toast('Add a name and amount');
