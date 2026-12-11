@@ -710,6 +710,7 @@ function vHome(){
       <div class="grow"><div class="t">${esc(a.name)}</div><div class="muted tiny">${esc(a.who || 'Joint')}${a.last4 ? ' · ending ' + esc(a.last4) : ''}</div></div>
       <div class="amt ${owes(a) ? 'owe' : ''}">${owes(a) ? 'owe ' + money(owing(a)) : money(balance(a))}</div></li>`).join('')}</ul>
       <button class="btn small ghost" style="margin-top:6px" onclick="EditAccount()">＋ Add another account</button></div>`;
+  if (accts.length && !live('bills').some(b => b.kind === 'in')) h += `<div class="card" style="background:var(--tint)"><h2>💰 Add your paydays</h2><p class="muted">So Home Purse knows how long your money has to last.</p><button class="btn full" onclick="EditBill(null,'in')">＋ Add a payday</button></div>`;
   h += `<div class="card"><div class="row between"><h2>Coming up</h2><a href="#bills" class="muted">All</a></div>`;
   h += soon.length ? `<ul class="list">${soon.slice(0, 5).map(b => billRow(b)).join('')}</ul>`
     : `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li></ul></div><button class="btn small ghost" onclick="EditBill()">＋ Add a bill or payday</button>`;
@@ -770,7 +771,7 @@ function vBills(){
   const all = live('bills').sort((a, b) => a.due.localeCompare(b.due));
   const outs = all.filter(b => b.kind !== 'in'), ins = all.filter(b => b.kind === 'in');
   const monthOut = round2(outs.reduce((s, b) => s + perMonth(b), 0)), monthIn = round2(ins.reduce((s, b) => s + perMonth(b), 0));
-  let h = `<div class="row between"><h1>Bills & paydays</h1><button class="btn small" onclick="EditBill()">＋ Add</button></div>`;
+  let h = `<h1>Bills & paydays</h1><div class="two" style="margin-top:12px"><button class="btn small" onclick="EditBill()">＋ Add a bill</button><button class="btn small gold" onclick="EditBill(null,'in')">＋ Add a payday</button></div>`;
   h += `<div class="two" style="margin-top:12px"><div class="card" style="margin:0"><div class="muted tiny">Bills a month</div><h2>${money(monthOut)}</h2></div><div class="card" style="margin:0"><div class="muted tiny">Paydays a month</div><h2 style="color:var(--green)">${money(monthIn)}</h2></div></div>`;
   h += `<div class="card"><h2>Upcoming payments</h2>${outs.length ? `<ul class="list">${outs.map(b => billRow(b)).join('')}</ul>` :
     `<div class="example" style="margin-top:8px">${exampleTag}<ul class="list"><li class="item"><div class="ic">💡</div><div class="grow"><div class="t">Light bill</div><div class="muted tiny">Fri 18 Dec · Every month</div></div><div class="amt">$180.00</div></li><li class="item"><div class="ic">📱</div><div class="grow"><div class="t">Phone</div><div class="muted tiny">Mon 21 Dec · Every month</div></div><div class="amt">$95.00</div></li></ul></div>`}</div>`;
@@ -953,6 +954,7 @@ window.EditBill = (id, kind) => {
   const b = id ? V.bills[id] : { kind: kind || 'out', repeat: 'monthly', due: addDays(today(), 7), acct: firstAccount(), cat: 'Bills & utilities' };
   const isIn = b.kind === 'in';
   const bg = sheet(`<h2>${id ? 'Edit' : isIn ? 'Add a payday' : 'Add a bill'}</h2>
+    ${isIn && !id ? `<button class="btn small ghost full" id="bGov" style="margin-top:10px">🇧🇧 Government monthly salary</button>` : ''}
     <label class="f">Name</label><input class="fld" id="bN" value="${esc(b.name || '')}" placeholder="${isIn ? 'e.g. My salary' : 'e.g. Light bill'}">
     <div class="two"><div><label class="f">Amount</label><input class="fld" id="bA" inputmode="decimal" value="${esc(b.amt || '')}" placeholder="0.00"></div>
     <div><label class="f">Next date</label><input class="fld" type="date" id="bD" value="${b.due}"></div></div>
@@ -962,6 +964,10 @@ window.EditBill = (id, kind) => {
     <label class="chk" style="margin-top:14px"><input type="checkbox" id="bAuto" ${b.auto ? 'checked' : ''}> ${isIn ? 'Paid in by itself (add it on the day)' : 'Comes out by itself (add it on the day)'}</label>
     ${isIn ? '<p class="muted tiny">If pay lands early, paste the bank’s alert and Home Purse marks this payday as in, so it’s never counted twice.</p>' : ''}
     <div class="sp"></div><button class="btn full" id="bGo">Save</button>${id ? `<button class="btn ghost full" style="margin-top:8px;color:#B83A26" id="bDel">Remove</button>` : ''}`);
+  bg.querySelector('#bGov')?.addEventListener('click', () => {
+    bg.querySelector('#bN').value = (myName() ? myName() + '’s ' : '') + 'government salary'; bg.querySelector('#bR').value = 'monthly'; bg.querySelector('#bAuto').checked = false;
+    bg.querySelector('#bD').focus(); toast('Now pick the date your next pay is due, and the amount');
+  });
   bg.querySelector('#bGo').onclick = () => {
     const name = bg.querySelector('#bN').value.trim(), amt = num(bg.querySelector('#bA').value); if (!name || !amt) return toast('Add a name and amount');
     put('bills', Object.assign({}, b, { id: b.id || newId(), name, amt: Math.abs(amt), due: bg.querySelector('#bD').value || today(), repeat: bg.querySelector('#bR').value, acct: bg.querySelector('#bF').value, cat: isIn ? 'Income' : bg.querySelector('#bC').value, auto: bg.querySelector('#bAuto').checked }));
